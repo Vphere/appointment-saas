@@ -48,7 +48,7 @@ public class SecurityConfig {
 
                 .authorizeHttpRequests(auth -> auth
                         // HEALTH CHECK — public, used by UptimeRobot to keep the free
-                        .requestMatchers(HttpMethod.GET, "/api/health").permitAll()
+                        .requestMatchers("/api/health").permitAll()
 
                         // AUTH
                         .requestMatchers(
