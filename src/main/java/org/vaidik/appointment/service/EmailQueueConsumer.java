@@ -29,7 +29,7 @@ public class EmailQueueConsumer {
 
         outboxRepository.findById(outboxId).ifPresentOrElse(job -> {
             if (job.getStatus() == EmailStatus.SENT) {
-                return; // already delivered, e.g. duplicate/late message
+                return;
             }
 
             boolean sent = emailDeliveryService.attemptSend(job);
@@ -38,7 +38,8 @@ public class EmailQueueConsumer {
             EmailOutbox refreshed = outboxRepository.findById(outboxId).orElse(job);
             if (refreshed.getStatus() == EmailStatus.DEAD) {
                 emailQueuePublisher.publishDead(outboxId);
-            } else {
+            }
+            else {
                 emailQueuePublisher.publishRetry(outboxId, refreshed.getRetryCount() - 1);
             }
         }, () -> log.warn("Email outbox job #{} referenced by queue message no longer exists", outboxId));
@@ -46,10 +47,12 @@ public class EmailQueueConsumer {
 
     private Long extractOutboxId(Map<String, Object> message) {
         Object raw = message.get("outboxId");
-        if (raw instanceof Number n) return n.longValue();
+        if (raw instanceof Number n)
+            return n.longValue();
         try {
             return raw != null ? Long.parseLong(raw.toString()) : null;
-        } catch (NumberFormatException e) {
+        }
+        catch (NumberFormatException e) {
             log.warn("Could not parse outboxId from email queue message: {}", message);
             return null;
         }

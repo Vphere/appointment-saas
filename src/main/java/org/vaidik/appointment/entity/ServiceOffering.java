@@ -7,10 +7,10 @@ import java.time.LocalDateTime;
 
 @Entity
 @Table(name = "service_offerings", indexes = {
-    @Index(name = "idx_service_business_id", columnList = "business_id"),
-    @Index(name = "idx_service_category", columnList = "category"),
-    @Index(name = "idx_service_business_deleted", columnList = "business_id,deleted_at"),
-    @Index(name = "idx_service_deleted_at", columnList = "deleted_at")
+        @Index(name = "idx_service_business_id", columnList = "business_id"),
+        @Index(name = "idx_service_category", columnList = "category"),
+        @Index(name = "idx_service_business_deleted", columnList = "business_id,deleted_at"),
+        @Index(name = "idx_service_deleted_at", columnList = "deleted_at")
 })
 @Getter
 @Setter
@@ -56,6 +56,12 @@ public class ServiceOffering {
 
     @Column(length = 10)
     private String pincode;
+
+    // ── Precise coordinates (set via map pin or geocoded from pincode) ──
+    // Nullable — older rows created before this feature won't have these set
+    // until the owner edits the service and sets a pin.
+    private Double latitude;
+    private Double longitude;
 
     // NULL  → active service
     // non-NULL → soft-deleted; value is the deletion timestamp

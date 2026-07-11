@@ -21,5 +21,9 @@ public class UpdateServiceRequest {
     private String country;
     private String pincode;
 
+    // Precise coordinates — from a map pin drop or geocoded pincode
+    private Double latitude;
+    private Double longitude;
+
     private Long paymentAccountId;
 }

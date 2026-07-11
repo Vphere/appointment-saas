@@ -189,10 +189,8 @@ public class AppointmentService {
         Appointment saved = appointmentRepository.save(appointment);
 
         PaymentStatus ps = appointment.getPaymentStatus();
-        if (ps == PaymentStatus.DEPOSIT_PAID ||
-                ps == PaymentStatus.CONFIRMED ||
-                ps == PaymentStatus.RESCHEDULED ||
-                ps == PaymentStatus.AWAITING_CONSENT) {
+        if (ps == PaymentStatus.DEPOSIT_PAID || ps == PaymentStatus.CONFIRMED ||
+                ps == PaymentStatus.RESCHEDULED || ps == PaymentStatus.AWAITING_CONSENT) {
             try {
                 paymentService.initiateRefund(saved);
             } catch (Exception e) {

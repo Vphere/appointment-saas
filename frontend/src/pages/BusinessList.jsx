@@ -125,14 +125,12 @@ export default function BusinessList() {
   const [loading, setLoading]       = useState(true);
   const navigate = useNavigate();
 
-  // ── Filter state ───────────────────────────────────────────────
   const [search, setSearch]           = useState('');
   const [sortBy, setSortBy]           = useState('default');
   const [minRating, setMinRating]     = useState(0);
   const [bizType, setBizType]         = useState('ALL');
   const [sidebarOpen, setSidebarOpen] = useState(true);
 
-  // ── Fetch ──────────────────────────────────────────────────────
   useEffect(() => {
     getApprovedBusinesses()
       .then(async (res) => {
@@ -156,13 +154,12 @@ export default function BusinessList() {
       .finally(() => setLoading(false));
   }, []);
 
-  // ── Derive available types ─────────────────────────────────────
   const availableTypes = useMemo(() => {
     const seen = new Set(businesses.map(b => b.businessType).filter(Boolean));
     return BUSINESS_TYPES.filter(t => t.value === 'ALL' || seen.has(t.value));
   }, [businesses]);
 
-  // ── Filter + sort ──────────────────────────────────────────────
+  // ── Filter + sort 
   const filtered = useMemo(() => {
     let list = businesses.filter((b) => {
       const q = search.toLowerCase();

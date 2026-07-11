@@ -1,6 +1,3 @@
-/* BusinessList.css — Enhanced UI, symmetric with AllServices */
-
-/* ── Scrollbar theming ── */
 * {
   scrollbar-width: thin;
   scrollbar-color: rgba(108,99,255,0.45) rgba(108,99,255,0.08);

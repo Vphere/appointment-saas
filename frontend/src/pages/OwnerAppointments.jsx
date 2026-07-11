@@ -111,8 +111,6 @@ function OtpInputRow({ appt, onAction, actionLoading, otpError, onOtpChange }) {
   );
 }
 
-// ── Inline Toast Notification ──────────────────────────────────────
-// Shows a temporary success/info message that auto-dismisses
 function Toast({ message, type = 'info', onClose }) {
   useEffect(() => {
     const t = setTimeout(onClose, 4000);
@@ -134,7 +132,6 @@ function Toast({ message, type = 'info', onClose }) {
   );
 }
 
-// ── AppointmentCard ─────────────────────────────────────────────────
 function AppointmentCard({ appt, onAction, actionLoading, cardError, otpError, onClearCardError, isJustUpdated, otpOpen, onOpenOtp}) {
   const customerName = appt.userName || appt.userEmail ||
     (appt.userId ? `User #${appt.userId}` : 'Unknown Customer');
@@ -190,7 +187,6 @@ function AppointmentCard({ appt, onAction, actionLoading, cardError, otpError, o
 
           <div className="oa-actions">
 
-            {/* ── PENDING ─────────────────────────────────────── */}
             {appt.status === 'PENDING' && (
               <>
                 {appt.paymentStatus === 'PENDING_PAYMENT' && (
@@ -221,7 +217,7 @@ function AppointmentCard({ appt, onAction, actionLoading, cardError, otpError, o
               </>
             )}
 
-            {/* ── CONFIRMED — send OTP ─────────────────────── */}
+            {/* ── CONFIRMED — send OTP  */}
             {appt.status === 'CONFIRMED' && appt.paymentStatus !== 'AWAITING_CONSENT' && (
               <button
                 className="btn btn-primary btn-sm"
@@ -298,7 +294,7 @@ function AppointmentCard({ appt, onAction, actionLoading, cardError, otpError, o
                 )
               )}
 
-            {/* ── AWAITING_REMAINING_PAYMENT ──────────────── */}
+            {/* ── AWAITING_REMAINING_PAYMENT  */}
             {appt.status === 'AWAITING_REMAINING_PAYMENT' && (
               <div className="oa-remaining-section">
                 <div className="oa-remaining-notice">
@@ -326,7 +322,7 @@ function AppointmentCard({ appt, onAction, actionLoading, cardError, otpError, o
   );
 }
 
-// ── Main page ─────────────────────────────────────────────────────
+// ── Main page
 export default function OwnerAppointments() {
   const [appointments, setAppointments]   = useState([]);
   const [loading, setLoading]             = useState(true);

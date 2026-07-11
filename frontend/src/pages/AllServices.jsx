@@ -1,12 +1,12 @@
 import { useEffect, useState, useMemo, useRef } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { getAllServices } from '../api/services';
+import { useNavigate, useLocation } from 'react-router-dom';
+import { getAllServices, getNearbyServices } from '../api/services';
 import { getApprovedBusinesses } from '../api/business';
 import { getServiceAverageRating } from '../api/reviews';
 import Spinner from '../components/Spinner';
 import './AllServices.css';
 
-// ── Matches backend ServiceCategory enum exactly ─────────────────
+// ── Matches backend ServiceCategory enum exactly
 const SERVICE_CATEGORIES = [
   { value: 'HEALTH_WELLNESS',    label: 'Health & Wellness',     icon: '🏥' },
   { value: 'DENTAL',             label: 'Dental',                icon: '🦷' },
@@ -44,27 +44,50 @@ const SORT_OPTIONS = [
 
 const PRICE_CEILING = 50000;
 
+const STORAGE_KEY = 'bookease_all_services_state_v1';
+const RADIUS_OPTIONS = [5, 10, 20, 50, 100, 200, 500];
+const DEFAULT_RADIUS_KM = 20;
+
+function loadPersisted() {
+  try {
+    const raw = sessionStorage.getItem(STORAGE_KEY);
+    return raw ? JSON.parse(raw) : {};
+  } catch {
+    return {};
+  }
+}
+
 export default function AllServices() {
   const [services, setServices]             = useState([]);
   const [businesses, setBusinesses]         = useState({});
   const [loading, setLoading]               = useState(true);
   const [serviceRatings, setServiceRatings] = useState({});
   const navigate = useNavigate();
+  const location = useLocation();
 
-  // ── Filter state ───────────────────────────────────────────────
-  const [search, setSearch]                     = useState('');
+  // Read persisted state once per mount (lazy initializer — cheap, runs once)
+  const [persisted] = useState(loadPersisted);
+
+  const [search, setSearch]                     = useState(persisted.search || '');
   const [categorySearch, setCategorySearch]     = useState('');
-  const [activeCategories, setActiveCategories] = useState([]);
+  const [activeCategories, setActiveCategories] = useState(persisted.activeCategories || []);
   const [citySearch, setCitySearch]             = useState('');
   const [cityDropdownOpen, setCityDropdownOpen] = useState(false);
-  const [selectedCity, setSelectedCity]         = useState('');
-  const [sortBy, setSortBy]                     = useState('default');
-  const [priceMax, setPriceMax]                 = useState(PRICE_CEILING);
-  const [sidebarOpen, setSidebarOpen]           = useState(true);
+  const [selectedCity, setSelectedCity]         = useState(persisted.selectedCity || '');
+  const [sortBy, setSortBy]                     = useState(persisted.sortBy || 'default');
+  const [priceMax, setPriceMax]                 = useState(persisted.priceMax ?? PRICE_CEILING);
+  const [sidebarOpen, setSidebarOpen]           = useState(persisted.sidebarOpen ?? true);
+
+  const [nearbyMode, setNearbyMode]         = useState(persisted.nearbyMode || false);
+  const [nearbyServices, setNearbyServices] = useState(persisted.nearbyServices || []);
+  const [nearbyLoading, setNearbyLoading]   = useState(false);
+  const [nearbyError, setNearbyError]       = useState('');
+  const [nearbyRadiusKm, setNearbyRadiusKm] = useState(persisted.nearbyRadiusKm || null);
+  const [selectedRadiusKm, setSelectedRadiusKm] = useState(persisted.selectedRadiusKm || DEFAULT_RADIUS_KM);
+  const [nearbyCoords, setNearbyCoords]     = useState(persisted.nearbyCoords || null); // { lat, lng } — last known location, reused for radius changes/refresh
 
   const cityRef = useRef(null);
 
-  // ── Fetch ──────────────────────────────────────────────────────
   useEffect(() => {
     Promise.all([getAllServices(), getApprovedBusinesses()])
       .then(async ([sRes, bRes]) => {
@@ -88,7 +111,18 @@ export default function AllServices() {
       .finally(() => setLoading(false));
   }, []);
 
-  // ── Close city dropdown on outside click ──────────────────────
+  // ── Persist filter + nearby state so it survives navigating away and back ──
+  useEffect(() => {
+    try {
+      sessionStorage.setItem(STORAGE_KEY, JSON.stringify({
+        search, activeCategories, selectedCity, sortBy, priceMax, sidebarOpen,
+        nearbyMode, nearbyServices, nearbyRadiusKm, selectedRadiusKm, nearbyCoords,
+      }));
+    } catch { /* empty */ }
+  }, [search, activeCategories, selectedCity, sortBy, priceMax, sidebarOpen,
+      nearbyMode, nearbyServices, nearbyRadiusKm, selectedRadiusKm, nearbyCoords]);
+
+  // ── Close city dropdown on outside click 
   useEffect(() => {
     const handler = (e) => {
       if (cityRef.current && !cityRef.current.contains(e.target))
@@ -98,7 +132,7 @@ export default function AllServices() {
     return () => document.removeEventListener('mousedown', handler);
   }, []);
 
-  // ── Derive cities from services ───────────────────────────────
+  // ── Derive cities from services
   const allCities = useMemo(() => {
     const set = new Set();
     services.forEach((s) => { if (s.city) set.add(s.city); });
@@ -110,7 +144,7 @@ export default function AllServices() {
     [allCities, citySearch]
   );
 
-  // ── Category filter with search ────────────────────────────────
+  // ── Category filter with search 
   const visibleCategories = useMemo(() =>
     SERVICE_CATEGORIES.filter((c) =>
       c.label.toLowerCase().includes(categorySearch.toLowerCase())
@@ -124,9 +158,11 @@ export default function AllServices() {
     );
   };
 
-  // ── Filter + sort ──────────────────────────────────────────────
+  // ── Filter + sort 
   const filtered = useMemo(() => {
-    let list = services.filter((s) => {
+    const baseList = nearbyMode ? nearbyServices : services;
+
+    let list = baseList.filter((s) => {
       const biz = businesses[s.businessId] || {};
       const q   = search.toLowerCase();
 
@@ -150,10 +186,11 @@ export default function AllServices() {
       case 'price_asc':   list = [...list].sort((a, b) => Number(a.price) - Number(b.price)); break;
       case 'price_desc':  list = [...list].sort((a, b) => Number(b.price) - Number(a.price)); break;
       case 'rating_desc': list = [...list].sort((a, b) => (serviceRatings[b.id] ?? -1) - (serviceRatings[a.id] ?? -1)); break;
+      // 'default' — nearby mode already returns nearest-first from the backend, leave as-is
       default: break;
     }
     return list;
-  }, [services, businesses, search, activeCategories, selectedCity, priceMax, sortBy, serviceRatings]);
+  }, [services, nearbyServices, nearbyMode, businesses, search, activeCategories, selectedCity, priceMax, sortBy, serviceRatings]);
 
   const activeFilterCount = [
     activeCategories.length > 0,
@@ -189,6 +226,94 @@ export default function AllServices() {
     navigate(`/business/${businessId}`);
   };
 
+  const clearNearby = () => {
+    setNearbyMode(false);
+    setNearbyServices([]);
+    setNearbyError('');
+    setNearbyRadiusKm(null);
+    setNearbyCoords(null);
+  };
+
+  const runNearbySearch = async (lat, lng, radiusKm, { autoWiden = false } = {}) => {
+    const radiiToTry = autoWiden
+      ? RADIUS_OPTIONS.filter((r) => r >= radiusKm)
+      : [radiusKm];
+
+    for (const radius of radiiToTry) {
+      try {
+        const res = await getNearbyServices(lat, lng, radius);
+        const list = Array.isArray(res.data) ? res.data : [];
+        const isLast = radius === radiiToTry[radiiToTry.length - 1];
+        if (list.length > 0 || isLast) {
+          setNearbyServices(list);
+          setNearbyRadiusKm(radius);
+          setSelectedRadiusKm(radius);
+          setNearbyMode(true);
+          setNearbyError(list.length === 0
+            ? `No services found within ${radius} km. Try increasing the search radius above.`
+            : '');
+          return;
+        }
+      } catch {
+        setNearbyError('Could not fetch nearby services. Please try again.');
+        return;
+      }
+    }
+  };
+
+  // "📍 Use My Location" / "🔄 Refresh" — (re)detect location and search
+  const handleNearMe = () => {
+    if (!navigator.geolocation) {
+      setNearbyError('Your browser does not support location detection.');
+      return;
+    }
+
+    setNearbyLoading(true);
+    setNearbyError('');
+    navigator.geolocation.getCurrentPosition(
+      async (pos) => {
+        const coords = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+        setNearbyCoords(coords);
+        await runNearbySearch(coords.lat, coords.lng, selectedRadiusKm, { autoWiden: true });
+        setNearbyLoading(false);
+      },
+      () => {
+        setNearbyError('Location access denied. Please allow location access, or use the city filter instead.');
+        setNearbyLoading(false);
+      },
+      { enableHighAccuracy: true, timeout: 10000 }
+    );
+  };
+
+  // Radius dropdown changed — re-run the search at the exact new radius
+  // using the last known location, without asking for permission again.
+  const handleRadiusChange = async (newRadiusKm) => {
+    setSelectedRadiusKm(newRadiusKm);
+    if (!nearbyCoords) return; // no search has run yet — just remember the preference
+    setNearbyLoading(true);
+    setNearbyError('');
+    await runNearbySearch(nearbyCoords.lat, nearbyCoords.lng, newRadiusKm, { autoWiden: false });
+    setNearbyLoading(false);
+  };
+
+  // Quick lookup: serviceId -> distanceKm, only present in nearby mode
+  const distanceById = useMemo(() => {
+    const map = {};
+    nearbyServices.forEach((s) => { if (s.distanceKm != null) map[s.id] = s.distanceKm; });
+    return map;
+  }, [nearbyServices]);
+
+  // ── Hand-off from the dashboard's "📍 Services Near Me" card ──────
+  // Auto-triggers the location prompt + search on arrival, then clears
+  // the navigation state so it doesn't re-fire on a later back/refresh.
+  useEffect(() => {
+    if (location.state?.triggerNearby) {
+      handleNearMe();
+      navigate(location.pathname, { replace: true, state: {} });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   if (loading) return <div className="page-container"><Spinner message="Loading services..." /></div>;
 
   return (
@@ -208,12 +333,58 @@ export default function AllServices() {
         <button className={`as-hero-pill${sortBy === 'rating_desc' ? ' active' : ''}`} onClick={() => handleHeroPill('sort', 'rating_desc')}>⭐ Top Rated</button>
       </div>
 
+      {/* ── Nearby Services panel — always visible, dedicated section ── */}
+      <div className="as-nearby-panel">
+        <div className="as-nearby-panel-icon">📍</div>
+        <div className="as-nearby-panel-body">
+          <h3 className="as-nearby-panel-title">Find Services Near You</h3>
+          <p className="as-nearby-panel-sub">
+            {nearbyMode
+              ? `Showing services nearest to your location${nearbyRadiusKm ? ` (within ${nearbyRadiusKm} km)` : ''} — nearest first.`
+              : 'Use your current location to see services sorted from nearest to farthest.'}
+          </p>
+          {nearbyError && <p className="as-nearby-panel-error">⚠ {nearbyError}</p>}
+        </div>
+
+        <div className="as-nearby-radius-wrap">
+          <label className="as-nearby-radius-label" htmlFor="as-radius-select">Search radius</label>
+          <select
+            id="as-radius-select"
+            className="as-nearby-radius-select"
+            value={selectedRadiusKm}
+            onChange={(e) => handleRadiusChange(Number(e.target.value))}
+            disabled={nearbyLoading}
+          >
+            {RADIUS_OPTIONS.map((r) => (
+              <option key={r} value={r}>{r} km</option>
+            ))}
+          </select>
+        </div>
+
+        <div className="as-nearby-panel-actions">
+          {nearbyMode ? (
+            <>
+              <button className="as-nearby-btn as-nearby-btn-outline" onClick={handleNearMe} disabled={nearbyLoading}>
+                {nearbyLoading ? '⏳ Refreshing…' : '🔄 Refresh'}
+              </button>
+              <button className="as-nearby-btn as-nearby-btn-ghost" onClick={clearNearby}>
+                ✕ Clear
+              </button>
+            </>
+          ) : (
+            <button className="as-nearby-btn as-nearby-btn-primary" onClick={handleNearMe} disabled={nearbyLoading}>
+              {nearbyLoading ? '⏳ Locating…' : '📍 Use My Location'}
+            </button>
+          )}
+        </div>
+      </div>
+
       {/* ── Top bar ── */}
       <div className="as-topbar">
         <div>
           <p className="page-subtitle" style={{ margin: 0 }}>
             <span className="as-count">{filtered.length}</span>
-            <span style={{ color: 'var(--text-muted)' }}> of {services.length} services</span>
+            <span style={{ color: 'var(--text-muted)' }}> of {nearbyMode ? nearbyServices.length : services.length} services</span>
             {activeFilterCount > 0 && (
               <button className="as-filter-badge" onClick={resetFilters}>
                 {activeFilterCount} filter{activeFilterCount > 1 ? 's' : ''} · clear
@@ -417,14 +588,7 @@ export default function AllServices() {
                 const dur      = service.duration || service.durationMinutes;
 
                 return (
-                  <div
-                    key={service.id}
-                    className="as-card"
-                    onClick={() => handleCardClick(service)}
-                    role="button"
-                    tabIndex={0}
-                    onKeyDown={(e) => e.key === 'Enter' && handleCardClick(service)}
-                  >
+                  <div key={service.id} className="as-card">
                     {/* Card header with icon + rating */}
                     <div className="as-card-header">
                       <span className="as-card-icon">{catInfo.icon}</span>
@@ -477,6 +641,11 @@ export default function AllServices() {
                             <div className="as-card-biz-city-row">
                               <span className="as-card-biz-city-label">📍 Location</span>
                               <span className="as-card-biz-city">{service.city}</span>
+                              {distanceById[service.id] != null && (
+                                <span className="as-card-distance-badge">
+                                  {distanceById[service.id]} km away
+                                </span>
+                              )}
                             </div>
                           )}
                         </div>
@@ -497,9 +666,18 @@ export default function AllServices() {
                         </div>
                       </div>
 
-                      {/* Book Now button */}
-                      <div className="as-card-book-row">
-                        <button className="as-card-book-btn">
+                      {/* View Details & Book Now */}
+                      <div className="as-card-book-row as-card-actions-row">
+                        <button
+                          className="as-card-view-btn"
+                          onClick={() => navigate(`/business/${service.businessId}`)}
+                        >
+                          👁 View Details
+                        </button>
+                        <button
+                          className="as-card-book-btn"
+                          onClick={() => handleCardClick(service)}
+                        >
                           Book Now
                           <span className="as-card-book-arrow">→</span>
                         </button>

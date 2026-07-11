@@ -60,7 +60,7 @@ export default function Booking() {
   const location       = useLocation();
   const navigate       = useNavigate();
 
-  // ── State passed from MyAppointments "Complete Deposit Payment" ───────────
+  // ── State passed from MyAppointments "Complete Deposit Payment" 
   const pendingAppt = location.state?.pendingAppointment || null;  // existing unpaid appointment
   const isPendingRetry = !!pendingAppt;                            // true = skip-to-review mode
 
@@ -68,7 +68,6 @@ export default function Booking() {
   const initialServices      = location.state?.services  || [];
   const preSelectedServiceId = location.state?.preSelectedServiceId;
 
-  // ── Normal booking state ───────────────────────────────────────────────────
   const [services, setServices]               = useState(initialServices);
   const [selectedService, setSelectedService] = useState(
     preSelectedServiceId ? String(preSelectedServiceId) : ''
@@ -83,13 +82,10 @@ export default function Booking() {
   const [error, setError]                     = useState('');
   const [slotsError, setSlotsError]           = useState('');
 
-  // ── Payment state ──────────────────────────────────────────────────────────
-  // If we're in pending-retry mode, we already have a booked appointment
   const [step,       setStep]       = useState(isPendingRetry ? 'REVIEW' : 'SELECT');
   const [bookedAppt, setBookedAppt] = useState(isPendingRetry ? pendingAppt : null);
   const [orderData,  setOrderData]  = useState(null);
 
-  // ── For pending retry: derive display values from the existing appointment ─
   const pendingDate = pendingAppt?.appointmentDate || '';
   const pendingTime = pendingAppt?.appointmentTime
     ? String(pendingAppt.appointmentTime).slice(0, 5)
@@ -98,12 +94,12 @@ export default function Booking() {
 
   const today = new Date().toISOString().split('T')[0];
 
-  // ── Business state — fetched from API if not passed via navigation state ───
+  // ── Business state — fetched from API if not passed via navigation state 
   const initialBizFromState = location.state?.business || null;
   const [business, setBusiness] = useState(initialBizFromState);
 
   useEffect(() => {
-    if (business) return; // already have it
+    if (business) return; 
     if (!businessId) return;
     getBusinessById(businessId)
       .then(r => setBusiness(r.data))
@@ -115,7 +111,7 @@ export default function Booking() {
       });
   }, [businessId, business]);
 
-  // ── Load services if not passed in state ───────────────────────────────────
+  // ── Load services if not passed in state 
   useEffect(() => {
     if (isPendingRetry) return; // no need to load services in retry mode
     if (services.length === 0 && businessId) {
@@ -147,9 +143,8 @@ export default function Booking() {
         setError(msg);
         setLoading(false);
       });
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  }, []); 
 
-  // ── Normal slot fetching ───────────────────────────────────────────────────
   useEffect(() => {
     if (isPendingRetry) return;
     if (!selectedDate || !selectedService) {
@@ -177,7 +172,6 @@ export default function Booking() {
       .finally(() => setSlotsLoading(false));
   }, [selectedDate, selectedService, services]);
 
-  // ── Derived values ─────────────────────────────────────────────────────────
   const currentService = isPendingRetry
     ? {
         id:       pendingAppt.serviceId,
@@ -198,7 +192,6 @@ export default function Booking() {
   };
   const isSlotBooked = slot => typeof slot === 'object' && slot?.booked === true;
 
-  // ── Handlers ───────────────────────────────────────────────────────────────
   const handleProceedToReview = () => {
     if (!selectedDate || !selectedSlot || !selectedService)
       return setError('Please select a service, date and time slot.');
@@ -305,7 +298,6 @@ export default function Booking() {
     rzp.open();
   };
 
-  // ── DONE screen ────────────────────────────────────────────────────────────
   if (step === 'DONE') {
     const doneDate = isPendingRetry ? pendingDate : selectedDate;
     const doneDay  = isPendingRetry ? pendingDayName : computedDay;
@@ -487,7 +479,7 @@ export default function Booking() {
     );
   }
 
-  // ── Normal SELECT → REVIEW → PAYING flow ──────────────────────────────────
+  // ── Normal SELECT → REVIEW → PAYING flow
   return (
     <div className="page-container narrow">
       <div className="booking-biz-banner">

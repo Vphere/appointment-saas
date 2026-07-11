@@ -15,7 +15,7 @@ const roleIcon = (role) => ({
   SUPER_ADMIN:    '⚡',
 }[role] || '👤');
 
-// ── Role Change Modal ────────────────────────────────────────────
+// ── Role Change Modal 
 // Only allow CUSTOMER ↔ BUSINESS_OWNER.
 // SUPER_ADMIN is locked — cannot be changed via UI.
 function RoleModal({ user, onConfirm, onClose, loading }) {
@@ -62,7 +62,7 @@ function RoleModal({ user, onConfirm, onClose, loading }) {
   );
 }
 
-// ── Deactivate Confirm Modal ─────────────────────────────────────
+// ── Deactivate Confirm Modal
 function DeactivateModal({ user, reason, onReasonChange, onConfirm, onClose, loading }) {
   return (
     <div className="aum-overlay" onClick={onClose}>
@@ -96,7 +96,7 @@ function DeactivateModal({ user, reason, onReasonChange, onConfirm, onClose, loa
   );
 }
 
-// ── Restore Confirm Modal ────────────────────────────────────────
+// ── Restore Confirm Modal
 function RestoreModal({ user, onConfirm, onClose, loading }) {
   return (
     <div className="aum-overlay" onClick={onClose}>
@@ -120,7 +120,7 @@ function RestoreModal({ user, onConfirm, onClose, loading }) {
   );
 }
 
-// ── Main page ────────────────────────────────────────────────────
+// ── Main page
 export default function AdminUserManagement() {
   const [users, setUsers]             = useState([]);
   const [loading, setLoading]         = useState(true);

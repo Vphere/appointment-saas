@@ -21,13 +21,11 @@ public class AdminController {
 
     private final AdminService adminService;
 
-    // ── Dashboard Stats ──────────────────────────────────────────────────────
     @GetMapping("/stats")
     public ResponseEntity<AdminStatsResponse> getStats() {
         return ResponseEntity.ok(adminService.getAdminStats());
     }
 
-    // ── User Management ───────────────────────────────────────────────────────
     @GetMapping("/users")
     public ResponseEntity<List<UserProfileDTO>> getAllUsers() {
         return ResponseEntity.ok(adminService.getAllUsers());
@@ -61,7 +59,6 @@ public class AdminController {
         return ResponseEntity.ok(adminService.restoreUser(id));
     }
 
-    // ── Review Moderation ─────────────────────────────────────────────────────
     @GetMapping("/reviews")
     public ResponseEntity<List<ReviewResponse>> getAllReviews() {
         return ResponseEntity.ok(adminService.getAllReviews());

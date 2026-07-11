@@ -1,4 +1,4 @@
-package org.vaidik.appointment.config;
+package org.vaidik.appointment.exception;
 
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.BadCredentialsException;

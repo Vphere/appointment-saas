@@ -1,5 +1,3 @@
-// frontend/src/components/StatusBadge.jsx
-
 const STATUS_CONFIG = {
   PENDING:                    { label: 'Pending',                   cls: 'pending'   },
   CONFIRMED:                  { label: 'Confirmed',                  cls: 'confirmed' },

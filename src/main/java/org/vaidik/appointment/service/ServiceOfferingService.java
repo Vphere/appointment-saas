@@ -36,7 +36,6 @@ public class ServiceOfferingService {
     private final AppointmentRepository     appointmentRepository;
     private final Cloudinary                cloudinary;
 
-    // ── CREATE ───────────────────────────────────────────────────────
     @Transactional
     public ServiceResponse createService(CreateServiceRequest request, String userEmail) {
 
@@ -73,6 +72,8 @@ public class ServiceOfferingService {
                 .state(request.getState())
                 .country(request.getCountry())
                 .pincode(request.getPincode())
+                .latitude(request.getLatitude())
+                .longitude(request.getLongitude())
                 .build();
 
         if (request.getPaymentAccountId() != null) {
@@ -85,7 +86,6 @@ public class ServiceOfferingService {
         return mapper.toResponse(serviceRepository.save(service));
     }
 
-    // ── BULK CREATE ──────────────────────────────────────────────────
     @Transactional
     public List<ServiceResponse> createServicesBulk(List<CreateServiceRequest> requests, String userEmail) {
         return requests.stream()
@@ -93,7 +93,7 @@ public class ServiceOfferingService {
                 .toList();
     }
 
-    // ── GET BY BUSINESS (active only) ────────────────────────────────
+    // ── GET BY BUSINESS (active only)
     public List<ServiceResponse> getServicesByBusiness(Long businessId) {
         return serviceRepository.findByBusinessIdAndDeletedFalse(businessId)
                 .stream()
@@ -108,7 +108,7 @@ public class ServiceOfferingService {
         return services.stream().map(mapper::toResponse).toList();
     }
 
-    // ── GET ALL public/customer (active only) ────────────────────────
+    // ── GET ALL public/customer (active only)
     public List<ServiceResponse> getAllServices() {
         return serviceRepository.findByDeletedFalse()
                 .stream()
@@ -144,42 +144,55 @@ public class ServiceOfferingService {
         return result;
     }
 
-    // ── NEARBY SERVICES ──────────────────────────────────────────────
     /**
-     * Returns active services whose city is within {@code radiusKm} kilometres
-     * of the supplied coordinates, ordered by distance ascending.
+     * Returns active services within {@code radiusKm} kilometres of the
+     * supplied coordinates, ordered by distance ascending (nearest first).
      *
-     * Because service rows store city/state as text (no lat/lng column), we use
-     * the Haversine formula on a per-city cache built from the current service list.
-     * This is accurate enough for city-level proximity and requires zero schema change.
+     * Distance source, per service, in priority order:
+     *   1. Precise lat/lng set by the owner (map pin or geocoded pincode)
+     *      — accurate to the exact address.
+     *   2. Fallback: the service's city, matched against a bundled
+     *      city -> approximate-coordinates lookup — accurate to city level
+     *      only. This keeps older services (created before precise
+     *      location capture existed) included in results instead of being
+     *      silently dropped.
      *
-     * For production-scale deployments where geocoding precision matters, store
-     * lat/lng columns on the ServiceOffering entity and replace the city-lookup
-     * below with a direct coordinate comparison.
+     * Services with neither a precise pin nor a recognisable city are
+     * excluded rather than guessed at.
      */
     public List<ServiceResponse> getNearbyServices(double userLat, double userLng, double radiusKm) {
         List<ServiceOffering> allActive = serviceRepository.findByDeletedFalse();
 
-        // Build a map of city -> approximate coordinates using a bundled lookup.
-        // Services whose city is not in the lookup (or whose city field is blank)
-        // are excluded from the nearby result rather than guessed at.
-        return allActive.stream()
-                .filter(s -> s.getCity() != null && !s.getCity().isBlank())
-                .filter(s -> {
-                    double[] coords = CityCoordinates.get(s.getCity().trim().toLowerCase());
-                    if (coords == null) return false;
-                    double distKm = haversineKm(userLat, userLng, coords[0], coords[1]);
-                    return distKm <= radiusKm;
-                })
-                .sorted((a, b) -> {
-                    double[] ca = CityCoordinates.get(a.getCity().trim().toLowerCase());
-                    double[] cb = CityCoordinates.get(b.getCity().trim().toLowerCase());
-                    double da = haversineKm(userLat, userLng, ca[0], ca[1]);
-                    double db = haversineKm(userLat, userLng, cb[0], cb[1]);
-                    return Double.compare(da, db);
-                })
-                .map(mapper::toResponse)
-                .toList();
+        List<ServiceResponse> result = new ArrayList<>();
+        for (ServiceOffering s : allActive) {
+            double[] coords = resolveCoordinates(s);
+            if (coords == null) continue;
+
+            double distKm = haversineKm(userLat, userLng, coords[0], coords[1]);
+            if (distKm > radiusKm) continue;
+
+            ServiceResponse resp = mapper.toResponse(s);
+            resp.setDistanceKm(Math.round(distKm * 10.0) / 10.0); // 1 decimal place
+            result.add(resp);
+        }
+
+        result.sort((a, b) -> Double.compare(a.getDistanceKm(), b.getDistanceKm()));
+        return result;
+    }
+
+    /**
+     * Resolves the best-available coordinates for a service: its own
+     * precise lat/lng if set, otherwise an approximate lookup by city name.
+     * Returns null if neither is available.
+     */
+    private static double[] resolveCoordinates(ServiceOffering s) {
+        if (s.getLatitude() != null && s.getLongitude() != null) {
+            return new double[]{s.getLatitude(), s.getLongitude()};
+        }
+        if (s.getCity() != null && !s.getCity().isBlank()) {
+            return CityCoordinates.get(s.getCity().trim().toLowerCase());
+        }
+        return null;
     }
 
     /** Haversine great-circle distance between two lat/lng points in km. */
@@ -193,7 +206,7 @@ public class ServiceOfferingService {
         return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
     }
 
-    // ── UPDATE (partial) ─────────────────────────────────────────────
+    // ── UPDATE (partial)
     @Transactional
     public ServiceResponse updateService(Long id, UpdateServiceRequest request, String userEmail) {
 
@@ -212,6 +225,8 @@ public class ServiceOfferingService {
         if (request.getState()       != null) service.setState(request.getState());
         if (request.getCountry()     != null) service.setCountry(request.getCountry());
         if (request.getPincode()     != null) service.setPincode(request.getPincode());
+        if (request.getLatitude()    != null) service.setLatitude(request.getLatitude());
+        if (request.getLongitude()   != null) service.setLongitude(request.getLongitude());
         if (request.getCategory()    != null) service.setCategory(request.getCategory());
 
         if (request.getPaymentAccountId() != null) {
@@ -238,7 +253,7 @@ public class ServiceOfferingService {
         return mapper.toResponse(serviceRepository.save(service));
     }
 
-    // ── SOFT DELETE ──────────────────────────────────────────────────
+    // ── SOFT DELETE
     @Transactional
     public void deleteService(Long id, String userEmail) {
 

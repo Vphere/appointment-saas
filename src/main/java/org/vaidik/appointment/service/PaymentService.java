@@ -69,8 +69,7 @@ public class PaymentService {
 
     private static final SecureRandom SECURE_RANDOM = new SecureRandom();
 
-    // ── 1. Create Razorpay Order ──────────────────────────────────────────────
-
+    // 1. Create Razorpay Order
     @Transactional
     public CreateOrderResponse createOrder(Long appointmentId, String userEmail) {
         Appointment appointment = appointmentRepository.findById(appointmentId)
@@ -82,9 +81,8 @@ public class PaymentService {
 
         // Block retry if deposit is already captured — no need to create another order
         PaymentStatus ps = appointment.getPaymentStatus();
-        if (ps == PaymentStatus.DEPOSIT_PAID ||
-                ps == PaymentStatus.CONFIRMED    ||
-                ps == PaymentStatus.COMPLETED) {
+        if (ps == PaymentStatus.DEPOSIT_PAID || ps == PaymentStatus.CONFIRMED
+                || ps == PaymentStatus.COMPLETED) {
             throw new RuntimeException("Deposit payment has already been completed for this appointment.");
         }
 
@@ -148,8 +146,7 @@ public class PaymentService {
         }
     }
 
-    // ── 2. Verify Payment (Frontend Callback) ────────────────────────────────
-
+    //  2. Verify Payment (Frontend Callback)
     @Transactional
     public AppointmentResponse verifyPayment(VerifyPaymentRequest req, String userEmail) {
         // Verify HMAC signature
@@ -198,8 +195,7 @@ public class PaymentService {
         return toAppointmentResponse(appointment);
     }
 
-    // ── 3. Initiate Refund ───────────────────────────────────────────────────
-
+    // 3. Initiate Refund
     @Transactional
     public void initiateRefund(Appointment appointment) {
         Payment payment = paymentRepository.findByAppointmentId(appointment.getId())
@@ -326,8 +322,7 @@ public class PaymentService {
         }
     }
 
-    // ── 5. Validate OTP (owner enters OTP from customer) ─────────────────────
-
+    // 5. Validate OTP (owner enters OTP from customer)
     @Transactional
     public void confirmByOtp(OtpVerifyRequest req, String ownerEmail) {
         Appointment appointment = appointmentRepository.findById(req.getAppointmentId())
@@ -344,8 +339,7 @@ public class PaymentService {
         validateAndMarkConsent(consent, req.getOtp(), appointment, "OTP");
     }
 
-    // ── 6. Validate Link (customer clicks email link) ─────────────────────────
-
+    // 6. Validate Link (customer clicks email link)
     @Transactional
     public ConsentResponse getConsentDetails(String token) {
         ServiceCompletionConsent consent = consentRepository.findByConsentToken(token)
@@ -398,7 +392,6 @@ public class PaymentService {
         consent.setIsUsed(true);
         consentRepository.save(consent);
 
-        // TODO: Create PaymentDispute record here when you add that entity
         log.warn("DISPUTE raised for appointmentId={}: {}", appointment.getId(), reason);
     }
 

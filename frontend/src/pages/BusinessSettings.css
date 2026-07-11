@@ -1,10 +1,3 @@
-/* ═══════════════════════════════════════════════════════════════════
-   BusinessSettings.css
-   All styles for BusinessSettings.jsx, WorkingHoursTab, HolidaysTab,
-   PhotosTab and the shared atoms (Card, Btn, Toggle, TabBar, etc.)
-   ═══════════════════════════════════════════════════════════════════ */
-
-/* ── Design tokens ──────────────────────────────────────────────── */
 :root {
   --bs-bg:          var(--bg-primary,  #0d0f19);
   --bs-surface:     var(--bg-secondary, #13151f);
@@ -22,7 +15,6 @@
   --bs-radius-lg:   14px;
 }
 
-/* ── Card atom ──────────────────────────────────────────────────── */
 .bs-card {
   background:    var(--bs-card);
   border:        1px solid var(--bs-border);
@@ -30,7 +22,6 @@
   padding:       22px 26px;
 }
 
-/* ── Section title ──────────────────────────────────────────────── */
 .bs-section-title {
   margin-bottom: 18px;
 }
@@ -46,7 +37,6 @@
   color:      var(--bs-muted);
 }
 
-/* ── Toast ──────────────────────────────────────────────────────── */
 .bs-toast {
   padding:       10px 16px;
   border-radius: var(--bs-radius-sm);
@@ -65,7 +55,6 @@
   border:     1px solid rgba(251, 113, 133, 0.25);
 }
 
-/* ── Label atom ─────────────────────────────────────────────────── */
 .bs-label {
   margin:          0 0 5px;
   font-size:       10px;
@@ -76,7 +65,6 @@
   display:         block;
 }
 
-/* ── Btn atom ───────────────────────────────────────────────────── */
 .bs-btn {
   border-radius: var(--bs-radius-sm);
   font-weight:   600;
@@ -112,7 +100,6 @@
 .bs-btn--md { padding: 9px 20px; font-size: 13px; }
 .bs-btn--sm { padding: 6px 14px; font-size: 12px; }
 
-/* ── ChipBtn ────────────────────────────────────────────────────── */
 .bs-chip {
   padding:       5px 13px;
   border-radius: 20px;
@@ -131,7 +118,6 @@
   color:      #fff;
 }
 
-/* ── Toggle ─────────────────────────────────────────────────────── */
 .bs-toggle-wrap {
   display:     inline-flex;
   align-items: center;
@@ -179,7 +165,6 @@
   font-weight: 500;
 }
 
-/* ── TabBar ─────────────────────────────────────────────────────── */
 .bs-tabbar {
   display:       flex;
   gap:           2px;
@@ -210,7 +195,6 @@
   font-weight: 600;
 }
 
-/* ── Shared input style ─────────────────────────────────────────── */
 .bs-input {
   width:         100%;
   background:    var(--bs-surface);
@@ -231,23 +215,18 @@
   padding: 7px 10px;
 }
 
-/* ── Business/Service selector cards ────────────────────────────── */
 .bs-selector-stack {
   display:        flex;
   flex-direction: column;
   gap:            14px;
 }
 
-/* ── Tab content wrapper ────────────────────────────────────────── */
 .bs-tab-content {
   display:        flex;
   flex-direction: column;
   gap:            14px;
 }
 
-/* ═══════════════════════════════════════════════════════════════════
-   WORKING HOURS TAB
-   ═══════════════════════════════════════════════════════════════════ */
 .wh-bulk-chips {
   display:       flex;
   gap:           6px;
@@ -344,9 +323,6 @@
   to   { opacity: 1; transform: translateX(0);    }
 }
 
-/* ═══════════════════════════════════════════════════════════════════
-   HOLIDAYS TAB
-   ═══════════════════════════════════════════════════════════════════ */
 .hol-all-toggle {
   display:         flex;
   align-items:     center;
@@ -378,7 +354,6 @@
 
 .hol-service-select { margin-bottom: 16px; }
 
-/* ── Date + Reason row ──────────────────────────────────────────── */
 .hol-form-row {
   display:     flex;
   gap:         12px;
@@ -389,14 +364,11 @@
 .hol-date-field { flex: 0 0 200px; }
 .hol-reason-field { flex: 1; min-width: 160px; }
 
-/* ── Custom Date Picker ─────────────────────────────────────────── */
 .bs-date-wrapper {
   position: relative;
   width:    100%;
 }
 
-/* Hide native input — zero size, no pointer events.
-   showPicker() still works because the element is in the DOM. */
 .bs-date-native {
   position:       absolute;
   width:          1px;
@@ -479,7 +451,6 @@
   color:      var(--bs-rose);
 }
 
-/* ── Holiday list cards ─────────────────────────────────────────── */
 .hol-list-empty {
   padding:    28px 0;
   text-align: center;
@@ -615,9 +586,6 @@
   font-style:  italic;
 }
 
-/* ═══════════════════════════════════════════════════════════════════
-   PHOTOS TAB
-   ═══════════════════════════════════════════════════════════════════ */
 .photos-limit-warn {
   padding:       10px 14px;
   border-radius: var(--bs-radius-sm);
@@ -767,9 +735,6 @@
 .photos-lightbox-caption { margin: 0; color: #aaa; font-size: 13px; }
 .photos-lightbox-actions { display: flex; gap: 8px; }
 
-/* ═══════════════════════════════════════════════════════════════════
-   RESPONSIVE
-   ═══════════════════════════════════════════════════════════════════ */
 @media (max-width: 640px) {
   .bs-card      { padding: 16px 18px; }
   .bs-tabbar    { width: 100%; overflow-x: auto; }

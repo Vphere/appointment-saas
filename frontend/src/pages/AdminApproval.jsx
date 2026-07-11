@@ -151,7 +151,7 @@ function RejectModal({ onConfirm, onCancel, loading }) {
   );
 }
 
-// ── Business Card ─────────────────────────────────────────────────
+// ── Business Card 
 function BusinessCard({ b, onAction, actionLoading }) {
   const [expanded, setExpanded] = useState(false);
   const status = (b.status || b.approvalStatus || 'PENDING').toUpperCase();
@@ -290,7 +290,7 @@ function BusinessCard({ b, onAction, actionLoading }) {
   );
 }
 
-// ── Main page ────────────────────────────────────────────────────
+// ── Main page
 export default function AdminApproval() {
   const [businesses, setBusinesses]   = useState([]);
   const [loading, setLoading]         = useState(true);
@@ -312,9 +312,6 @@ export default function AdminApproval() {
   };
 
   useEffect(() => { fetchBusinesses(); }, []);
-
-  // Replace the existing handleAction and add rejectModal state
-
 
   const handleAction = async (id, action) => {
     if (action === 'reject') {

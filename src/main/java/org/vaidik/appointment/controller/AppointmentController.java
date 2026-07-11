@@ -37,7 +37,6 @@ public class AppointmentController {
         return appointmentService.getAppointmentsForOwner(authentication.getName());
     }
 
-    /** Generic status update (used by PUT endpoint) */
     @PutMapping("/{id}/status")
     @PreAuthorize("hasRole('BUSINESS_OWNER')")
     public AppointmentResponse updateStatus(@PathVariable("id") Long id,

@@ -16,7 +16,7 @@ function resolvePhotoUrl(url) {
   return `${BASE_URL}${url.startsWith('/') ? '' : '/'}${url}`;
 }
 
-// ── Business type label map ───────────────────────────────────────
+// ── Business type label map 
 const BUSINESS_TYPE_LABELS = {
   SOLE_PROPRIETOR: 'Sole Proprietor',
   PARTNERSHIP:     'Partnership',
@@ -25,7 +25,7 @@ const BUSINESS_TYPE_LABELS = {
   OTHER:           'Other',
 };
 
-// ── Category icon map ─────────────────────────────────────────────
+// ── Category icon map 
 const CATEGORY_ICONS = {
   HEALTH_WELLNESS:    '🏥',
   DENTAL:             '🦷',
@@ -74,11 +74,10 @@ const CATEGORY_LABELS = {
   OTHER:              'Other',
 };
 
-// ── Service type helpers ──────────────────────────────────────────
 const SERVICE_TYPE_LABEL = { FIXED: 'Fixed', CONSULTATION: 'Consultation' };
 const SERVICE_TYPE_ICON  = { FIXED: '⏱', CONSULTATION: '💬' };
 
-// ── Photo carousel ────────────────────────────────────────────────
+// ── Photo carousel 
 function PhotoCarousel({ photos, serviceName, onOpenLightbox }) {
   const [index, setIndex] = useState(0);
   if (!photos || photos.length === 0) return null;
@@ -126,7 +125,7 @@ function PhotoCarousel({ photos, serviceName, onOpenLightbox }) {
   );
 }
 
-// ── Review card ───────────────────────────────────────────────────
+// ── Review card
 function ReviewCard({ review: r }) {
   if (r.removedByAdmin) return null;
 
@@ -159,7 +158,7 @@ function ReviewCard({ review: r }) {
   );
 }
 
-// ── Main component ────────────────────────────────────────────────
+// ── Main component
 export default function BusinessDetails() {
   const { id } = useParams();
   const navigate = useNavigate();

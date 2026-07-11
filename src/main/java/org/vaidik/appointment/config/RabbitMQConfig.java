@@ -7,6 +7,8 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
+// This class configures Exchange + Queues + Retry Queues + DLQ for RabbitMQ working
+
 @Configuration
 @ConditionalOnProperty(name = "app.email.queue.enabled", havingValue = "true")
 public class RabbitMQConfig {
@@ -28,7 +30,7 @@ public class RabbitMQConfig {
         return new DirectExchange(EMAIL_EXCHANGE, true, false);
     }
 
-    // ── Main work queue ────────────────────────────────────────────────
+    // ── Main work queue
     @Bean
     public Queue emailQueue() {
         return QueueBuilder.durable(EMAIL_QUEUE).build();
@@ -82,7 +84,7 @@ public class RabbitMQConfig {
         return BindingBuilder.bind(retry15mQueue).to(emailExchange).with(RETRY_15M_QUEUE);
     }
 
-    // ── Dead-letter queue for permanently failed emails ─────────────────
+    // ── Dead-letter queue for permanently failed emails
     @Bean
     public Queue emailDeadLetterQueue() {
         return QueueBuilder.durable(DLQ).build();

@@ -10,7 +10,9 @@ import java.time.LocalDateTime;
 @Table(name = "email_outbox", indexes = {
         @Index(name = "idx_outbox_status_next_attempt", columnList = "status,next_attempt_at")
 })
-@Getter @Setter @NoArgsConstructor @AllArgsConstructor @Builder
+@Getter @Setter
+@NoArgsConstructor @AllArgsConstructor
+@Builder
 public class EmailOutbox {
 
     @Id

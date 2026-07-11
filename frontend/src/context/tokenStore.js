@@ -1,4 +1,3 @@
-// tokenStore.js
 let inMemoryToken  = null;
 let tokenExpiry    = null; // ms timestamp when the access token expires
 

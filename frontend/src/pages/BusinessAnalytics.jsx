@@ -30,7 +30,6 @@ const fmtK = (n) => n>=100000?`₹${(n/100000).toFixed(1)}L`:n>=1000?`₹${(n/10
 const pct  = (v,t) => t>0?((v/t)*100).toFixed(1)+"%":"0%";
 const fmtDate = (d) => d ? new Date(d).toLocaleDateString("en-IN",{day:"numeric",month:"short",year:"numeric"}) : "—";
 
-// ── Shared UI ─────────────────────────────────────────────────────────────────
 function Card({ children, className = "", hover = false }) {
   return (
     <div className={`ba-card${hover ? " ba-card--hover" : ""}${className ? " " + className : ""}`}>
@@ -144,7 +143,7 @@ function EmptyState({ text }) {
   return <div className="ba-empty"><p>{text}</p></div>;
 }
 
-// ── CSV / JSON exports ────────────────────────────────────────────────────────
+// ── CSV / JSON exports
 function downloadCSV(data) {
   if (!data) return;
   const lines = [];
@@ -197,7 +196,7 @@ function downloadJSON(data) {
   URL.revokeObjectURL(url);
 }
 
-// ── Stars ─────────────────────────────────────────────────────────────────────
+// ── Stars
 function Stars({ rating, size = 14 }) {
   return (
     <span className="ba-stars" style={{ fontSize: size }}>
@@ -208,7 +207,7 @@ function Stars({ rating, size = 14 }) {
   );
 }
 
-// ── Reviews tab ───────────────────────────────────────────────────────────────
+// ── Reviews tab
 function ReviewsTab({ businessId }) {
   const [reviews, setReviews]    = useState([]);
   const [loading, setLoading]    = useState(true);
@@ -321,7 +320,7 @@ function ReviewsTab({ businessId }) {
   );
 }
 
-// ── Main page ─────────────────────────────────────────────────────────────────
+// ── Main page
 export default function BusinessAnalytics() {
   const [data, setData]     = useState(null);
   const [loading, setLoad]  = useState(true);

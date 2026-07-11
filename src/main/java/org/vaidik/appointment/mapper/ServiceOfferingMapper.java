@@ -24,6 +24,8 @@ public class ServiceOfferingMapper {
                 .state(service.getState())
                 .country(service.getCountry())
                 .pincode(service.getPincode())
+                .latitude(service.getLatitude())
+                .longitude(service.getLongitude())
                 .build();
     }
 }

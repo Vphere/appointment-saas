@@ -7,11 +7,10 @@ import BookEaseLogo from '../components/BookEaseLogo';
 import {
   CalendarDays, Building2, BriefcaseBusiness, Clock3,
   BarChart3, CalendarCheck, Mail, Phone, Zap, Star,
-  ShieldCheck, Users, TrendingUp, Sparkles,
+  ShieldCheck, Users, TrendingUp, Sparkles, ArrowRight,
 } from 'lucide-react';
 import './Dashboard.css';
 
-// ── Constants ─────────────────────────────────────────────────────
 const OWNER_ACTIONS = [
   { to: '/my-businesses',      icon: '🏢', title: 'My Businesses',                    desc: 'Manage your registered businesses', accent: 'violet' },
   { to: '/manage-services',    icon: '⚙️', title: 'Manage Services',                  desc: 'Add and update your services', accent: 'blue' },
@@ -42,7 +41,6 @@ const PLATFORM_FEATURES = [
   { icon: <Sparkles size={20} />,    title: 'Smart Scheduling',     desc: 'Automatic slot management, gap buffers and holiday blocking.' },
 ];
 
-// ── FAQ accordion ─────────────────────────────────────────────────
 function FaqSection() {
   const [open, setOpen] = useState(null);
   return (
@@ -64,7 +62,6 @@ function FaqSection() {
   );
 }
 
-// ── "What We Offer" platform section ─────────────────────────────
 function PlatformSection() {
   return (
     <div className="db-platform-section">
@@ -87,7 +84,7 @@ function PlatformSection() {
   );
 }
 
-// ── Customer dashboard ────────────────────────────────────────────
+// ── Customer dashboard
 function CustomerDashboard() {
   const navigate = useNavigate();
   const [services, setServices] = useState([]);
@@ -112,21 +109,35 @@ function CustomerDashboard() {
       <div className="db-section">
         <div className="db-section-eyebrow">⚡ QUICK ACTIONS</div>
         <h2 className="db-section-title">What would you like to do?</h2>
-        <div className="db-actions-grid">
+        <div className="db-actions-grid db-actions-grid--4">
           <Link to="/all-services" className="db-action-card" style={{ textDecoration: 'none' }}>
             <div className="db-action-card-inner">
               <div className="db-action-icon">⚡</div>
               <h3 className="db-action-title">Browse Services</h3>
               <p className="db-action-desc">Search &amp; book any service directly</p>
-              <div className="db-action-arrow">→</div>
+              <div className="db-action-footer"><div className="db-action-arrow"><ArrowRight size={16} strokeWidth={2.5} /></div></div>
             </div>
           </Link>
+          <div
+            className="db-action-card db-action-card--nearby"
+            onClick={() => navigate('/all-services', { state: { triggerNearby: true } })}
+            role="button"
+            tabIndex={0}
+            onKeyDown={(e) => e.key === 'Enter' && navigate('/all-services', { state: { triggerNearby: true } })}
+          >
+            <div className="db-action-card-inner">
+              <div className="db-action-icon">📍</div>
+              <h3 className="db-action-title">Services Near Me</h3>
+              <p className="db-action-desc">Find services closest to your location</p>
+              <div className="db-action-footer"><div className="db-action-arrow"><ArrowRight size={16} strokeWidth={2.5} /></div></div>
+            </div>
+          </div>
           <Link to="/businesses" className="db-action-card" style={{ textDecoration: 'none' }}>
             <div className="db-action-card-inner">
               <div className="db-action-icon">🏪</div>
               <h3 className="db-action-title">Browse Businesses</h3>
               <p className="db-action-desc">Explore businesses and their offerings</p>
-              <div className="db-action-arrow">→</div>
+              <div className="db-action-footer"><div className="db-action-arrow"><ArrowRight size={16} strokeWidth={2.5} /></div></div>
             </div>
           </Link>
           <Link to="/my-appointments" className="db-action-card" style={{ textDecoration: 'none' }}>
@@ -134,7 +145,7 @@ function CustomerDashboard() {
               <div className="db-action-icon">📅</div>
               <h3 className="db-action-title">My Appointments</h3>
               <p className="db-action-desc">View and manage your bookings</p>
-              <div className="db-action-arrow">→</div>
+              <div className="db-action-footer"><div className="db-action-arrow"><ArrowRight size={16} strokeWidth={2.5} /></div></div>
             </div>
           </Link>
         </div>
@@ -189,7 +200,7 @@ function CustomerDashboard() {
   );
 }
 
-// ── Owner dashboard ───────────────────────────────────────────────
+// ── Owner dashboard
 function OwnerDashboard() {
   return (
     <>
@@ -200,10 +211,12 @@ function OwnerDashboard() {
         <div className="db-actions-grid db-actions-grid--4">
           {OWNER_ACTIONS.map(action => (
             <Link key={action.to} to={action.to} className={`db-action-card db-action-card--${action.accent}`} style={{ textDecoration: 'none' }}>
-              <div className="db-action-icon">{action.icon}</div>
-              <h3 className="db-action-title">{action.title}</h3>
-              <p className="db-action-desc">{action.desc}</p>
-              <div className="db-action-arrow">→</div>
+              <div className="db-action-card-inner">
+                <div className="db-action-icon">{action.icon}</div>
+                <h3 className="db-action-title">{action.title}</h3>
+                <p className="db-action-desc">{action.desc}</p>
+                <div className="db-action-footer"><div className="db-action-arrow"><ArrowRight size={16} strokeWidth={2.5} /></div></div>
+              </div>
             </Link>
           ))}
         </div>
@@ -232,7 +245,7 @@ function OwnerDashboard() {
   );
 }
 
-// ── Customer footer ───────────────────────────────────────────────
+// ── Customer footer
 function CustomerFooter() {
   return (
     <footer className="db-footer">
@@ -288,7 +301,7 @@ function CustomerFooter() {
   );
 }
 
-// ── Owner footer ──────────────────────────────────────────────────
+// ── Owner footer 
 function OwnerFooter() {
   return (
     <footer className="db-footer db-footer--owner">
@@ -345,7 +358,6 @@ function OwnerFooter() {
   );
 }
 
-// ── Main Dashboard export ─────────────────────────────────────────
 export default function Dashboard() {
   const { user, role } = useAuth();
   const navigate = useNavigate();

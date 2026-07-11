@@ -1,6 +1,6 @@
 /* OwnerAppointments.css */
 
-/* ── Hero ──────────────────────────────────────────────────────── */
+/* Hero  */
 .oa-hero {
   background: linear-gradient(135deg,
     rgba(108,99,255,0.18) 0%,
@@ -45,7 +45,7 @@
   line-height: 1.6;
 }
 
-/* ── Stat chips ─────────────────────────────────────────────────── */
+/* ── Stat chips */
 .oa-stats-row {
   display: flex;
   gap: 12px;
@@ -100,7 +100,7 @@
   letter-spacing: 0.06em;
 }
 
-/* ── Page-level error banner ─────────────────────────────────────── */
+/* ── Page-level error banner */
 .oa-page-error {
   display: flex;
   align-items: center;
@@ -126,7 +126,7 @@
 }
 .oa-page-error button:hover { color: #fca5a5; }
 
-/* ── Filter bar ─────────────────────────────────────────────────── */
+/* ── Filter bar */
 .oa-filter-bar {
   display: flex;
   gap: 8px;
@@ -186,7 +186,7 @@
 .oa-filter-btn.active[data-filter="COMPLETED"]                  .oa-filter-count { background: rgba(34,197,94,0.22); }
 .oa-filter-btn.active[data-filter="CANCELLED"]                  .oa-filter-count { background: rgba(239,68,68,0.2); }
 
-/* ── Toast notification ─────────────────────────────────────────── */
+/* ── Toast notification */
 .oa-toast {
   display: flex;
   align-items: center;
@@ -216,7 +216,7 @@
 }
 .oa-toast-close:hover { opacity: 1; }
 
-/* ── Appointment card ───────────────────────────────────────────── */
+/* ── Appointment card */
 .oa-card {
   background: var(--bg-card, rgba(255,255,255,0.035));
   border: 1px solid var(--border-color, rgba(255,255,255,0.08));
@@ -365,7 +365,7 @@
 .oa-chip-label { font-size: 0.60rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-muted); line-height: 1; }
 .oa-chip-value { font-size: 0.9rem; font-weight: 700; color: var(--text-primary); line-height: 1.35; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-/* ── Action buttons ─────────────────────────────────────────────── */
+/* ── Action buttons */
 .oa-actions {
   display: flex;
   gap: 16px;
@@ -376,7 +376,7 @@
   margin-top: 8px;
 }
 
-/* ── OTP Section ─────────────────────────────────────────────────── */
+/* ── OTP Section  */
 .oa-otp-section {
   display: flex;
   flex-direction: column;
@@ -431,7 +431,7 @@
   animation: oa-error-in 0.2s ease;
 }
 
-/* ── Remaining Payment Section ───────────────────────────────────── */
+/* ── Remaining Payment Section  */
 .oa-remaining-section {
   display: flex;
   flex-direction: column;
@@ -451,7 +451,7 @@
 }
 .oa-remaining-notice strong { color: #4ade80; font-size: 15px; }
 
-/* ── Deposit warning ─────────────────────────────────────────────── */
+/* ── Deposit warning  */
 .oa-deposit-warning {
   width: 100%;
   background: rgba(245,158,11,0.1);
@@ -465,7 +465,7 @@
   align-items: flex-start;
 }
 
-/* ── Inline card error banner ────────────────────────────────────── */
+/* ── Inline card error banner  */
 .oa-card-error {
   display: flex;
   align-items: flex-start;
@@ -490,7 +490,7 @@
 }
 .oa-card-error-close:hover { color: #fca5a5; }
 
-/* ── Responsive ─────────────────────────────────────────────────── */
+/* ── Responsive  */
 @media (max-width: 900px) {
   .oa-hero { flex-direction: column; align-items: flex-start; }
   .oa-stats-row { width: 100%; justify-content: flex-start; }

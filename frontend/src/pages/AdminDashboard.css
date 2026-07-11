@@ -2,7 +2,7 @@
 
 .adb-root { max-width: 1100px; }
 
-/* ── Page Header ──────────────────────────────────────────────────── */
+/* ── Page Header */
 .adb-page-header {
   display: flex;
   align-items: flex-start;
@@ -66,7 +66,7 @@
   align-self: flex-start;
 }
 
-/* ── Section Header ───────────────────────────────────────────────── */
+/* ── Section Header */
 .adb-section-hdr {
   display: flex;
   align-items: center;
@@ -94,7 +94,7 @@
   border: 1px solid rgba(99,102,241,0.3);
 }
 
-/* ── KPI Grid ─────────────────────────────────────────────────────── */
+/* ── KPI Grid */
 .adb-kpi-grid {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
@@ -104,7 +104,7 @@
 .adb-grid-3 { grid-template-columns: repeat(3, 1fr); }
 .adb-grid-2 { grid-template-columns: repeat(2, 1fr); }
 
-/* ── KPI Card ─────────────────────────────────────────────────────── */
+/* ── KPI Card */
 .adb-kpi-card {
   background: var(--card-bg, rgba(255,255,255,0.03));
   border: 1px solid rgba(255,255,255,0.07);
@@ -181,7 +181,7 @@
   color: var(--text-muted);
 }
 
-/* ── Rate Bar ─────────────────────────────────────────────────────── */
+/* ── Rate Bar */
 .adb-rate-bar-wrap {
   margin-top: 14px;
   padding: 14px 18px;
@@ -213,7 +213,7 @@
   transition: width 0.8s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-/* ── Quick Actions ────────────────────────────────────────────────── */
+/* ── Quick Actions */
 .adb-actions-grid {
   display: flex;
   flex-direction: column;
@@ -297,7 +297,7 @@
 
 .adb-action-card:hover .adb-action-arrow { transform: translateX(4px); }
 
-/* ── Responsive ───────────────────────────────────────────────────── */
+/* ── Responsive */
 @media (max-width: 900px) {
   .adb-kpi-grid { grid-template-columns: repeat(2, 1fr); }
   .adb-grid-3   { grid-template-columns: repeat(2, 1fr); }

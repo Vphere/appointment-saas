@@ -26,7 +26,7 @@ const formatDate = (d) => {
   return new Date(d).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
 };
 
-// ── Remove reason modal ──────────────────────────────────────────
+// ── Remove reason modal
 function RemoveModal({ review, onConfirm, onClose, loading }) {
   const [reason, setReason] = useState(REMOVAL_REASONS[0]);
   const [details, setDetails] = useState('');
@@ -77,7 +77,7 @@ function RemoveModal({ review, onConfirm, onClose, loading }) {
   );
 }
 
-// ── Single review card ───────────────────────────────────────────
+// ── Single review card
 function ReviewCard({ review, onRemove, onRestore, actionLoading }) {
   const isRemoved = review.removedByAdmin;
   const busy = actionLoading === review.id;
@@ -156,7 +156,7 @@ function ReviewCard({ review, onRemove, onRestore, actionLoading }) {
   );
 }
 
-// ── Main page ────────────────────────────────────────────────────
+// ── Main page 
 export default function AdminReviews() {
   const [reviews, setReviews]         = useState([]);
   const [loading, setLoading]         = useState(true);

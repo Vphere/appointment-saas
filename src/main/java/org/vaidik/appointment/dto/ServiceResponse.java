@@ -24,4 +24,12 @@ public class ServiceResponse {
     private String state;
     private String country;
     private String pincode;
+
+    // Precise coordinates (null for services that haven't set a pin yet)
+    private Double latitude;
+    private Double longitude;
+
+    // Only populated by the "nearby services" endpoint — distance from the
+    // requesting user's location, in kilometres. Null for all other endpoints.
+    private Double distanceKm;
 }

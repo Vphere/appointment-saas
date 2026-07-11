@@ -1,0 +1,102 @@
+/* LocationMapPicker.css */
+
+.lmp-root {
+  margin-top: 10px;
+}
+
+.lmp-map-wrap {
+  position: relative;
+}
+
+.lmp-map {
+  width: 100%;
+  height: 260px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.02);
+}
+
+/* Leaflet's default popup/attribution styling is light-themed by
+   default — dim it slightly so it doesn't clash with the dark UI */
+.lmp-map .leaflet-control-attribution {
+  background: rgba(20, 20, 30, 0.75);
+  color: var(--text-muted, #9ca3af);
+}
+
+.lmp-hint {
+  margin-top: 8px;
+  font-size: 0.76rem;
+  color: var(--text-muted, #9ca3af);
+  font-style: italic;
+}
+
+/* ── Full screen expand button (top-right corner of the map) ── */
+.lmp-expand-btn {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 500; /* above Leaflet's own controls (~400) */
+  padding: 6px 12px;
+  border-radius: 8px;
+  border: 1px solid rgba(255,255,255,0.15);
+  background: rgba(20, 20, 30, 0.85);
+  color: #fff;
+  font-size: 0.74rem;
+  font-weight: 600;
+  cursor: pointer;
+  backdrop-filter: blur(4px);
+  transition: background 0.15s;
+}
+.lmp-expand-btn:hover {
+  background: rgba(108,99,255,0.4);
+}
+
+/* ── Full screen mode ── */
+.lmp-root.lmp-fullscreen {
+  position: fixed;
+  inset: 0;
+  z-index: 100000; /* above modals (which sit at ~9999) */
+  background: rgba(10, 10, 16, 0.97);
+  display: flex;
+  flex-direction: column;
+  padding: 16px;
+  margin: 0;
+}
+.lmp-fullscreen .lmp-map-wrap {
+  flex: 1;
+  min-height: 0;
+}
+.lmp-fullscreen .lmp-map {
+  height: 100%;
+  border-radius: 12px;
+}
+
+.lmp-fullscreen-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+.lmp-fullscreen-title {
+  font-size: 1rem;
+  font-weight: 700;
+  color: #fff;
+}
+.lmp-fullscreen-close {
+  padding: 8px 16px;
+  border-radius: 8px;
+  border: 1px solid rgba(255,255,255,0.15);
+  background: rgba(255,255,255,0.06);
+  color: #fff;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.lmp-fullscreen-close:hover {
+  background: rgba(255,255,255,0.12);
+}
+
+@media (max-width: 560px) {
+  .lmp-map { height: 220px; }
+}

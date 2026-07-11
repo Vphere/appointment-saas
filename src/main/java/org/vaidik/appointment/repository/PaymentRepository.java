@@ -12,6 +12,7 @@ public interface PaymentRepository extends JpaRepository<Payment, Long> {
     Optional<Payment> findByAppointmentId(Long appointmentId);
     Optional<Payment> findByRazorpayOrderId(String orderId);
 
+    // Delete expired Payment
     @Modifying
     @Query("DELETE FROM Payment p WHERE p.appointment.id = :appointmentId")
     void deleteByAppointmentIdDirect(@Param("appointmentId") Long appointmentId);

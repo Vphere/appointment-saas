@@ -54,6 +54,14 @@ public class AuthService {
         if (request.getRole() == Role.SUPER_ADMIN) {
             throw new RuntimeException("Invalid role selection.");
         }
+
+        userRepository.findByEmail(request.getEmail()).ifPresent(existing -> {
+            if (existing.getProvider() == AuthProvider.GOOGLE) {
+                throw new RuntimeException("ALREADY_REGISTERED_GOOGLE");
+            }
+            throw new RuntimeException("ALREADY_REGISTERED");
+        });
+
         User user = User.builder()
                 .name(request.getName())
                 .email(request.getEmail())

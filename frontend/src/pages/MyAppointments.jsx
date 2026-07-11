@@ -9,7 +9,7 @@ import { formatDateDisplay, formatFullDateTime, isUpcomingDate } from '../utils/
 import './MyAppointments.css';
 import { useNavigate } from 'react-router-dom';
 
-// ── Cancel Modal ───────────────────────────────────────────────────
+// ── Cancel Modal
 function CancelModal({ appointment, onConfirm, onClose, loading }) {
   return (
     <div className="ma-modal-overlay"
@@ -44,7 +44,7 @@ function CancelModal({ appointment, onConfirm, onClose, loading }) {
   );
 }
 
-// ── Reschedule Panel ───────────────────────────────────────────────
+// ── Reschedule Panel 
 function ReschedulePanel({ appt, onSave, onDiscard, actionLoading }) {
   const today = new Date().toISOString().split('T')[0];
   const [newDate, setNewDate]           = useState(appt.appointmentDate || today);
@@ -161,7 +161,7 @@ function ReschedulePanel({ appt, onSave, onDiscard, actionLoading }) {
   );
 }
 
-// ── Main Component ─────────────────────────────────────────────────
+// ── Main Component
 export default function MyAppointments() {
   const [appointments, setAppointments]   = useState([]);
   const [loading, setLoading]             = useState(true);
@@ -230,9 +230,6 @@ export default function MyAppointments() {
       setActionLoading(null);
     }
   };
-
-  // Use utility functions from dateUtils for proper timezone handling
-  // (formatDate is now formatDateDisplay from dateUtils)
 
   const formatBranch = appt => {
     const parts = [];

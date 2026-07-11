@@ -35,8 +35,6 @@ const MAX_FILE_SIZE_MB = 10;
 // Storage key for draft persistence
 const DRAFT_KEY = 'createBusiness_draft';
 
-// ── Helpers ──────────────────────────────────────────────────────
-
 const formatINR = (val) => {
   // Trim trailing dots / incomplete decimals before parsing
   const n = parseFloat(String(val).replace(/[^0-9.]/g, ''));
@@ -129,7 +127,7 @@ function DocUploadRow({ doc, uploaded, onUpload, onRemove, fieldError }) {
   );
 }
 
-// ── Field-level error display ─────────────────────────────────────
+// ── Field-level error display
 function FieldError({ msg }) {
   if (!msg) return null;
   return <div className="cb-field-error">⚠ {msg}</div>;
@@ -144,7 +142,7 @@ const readDraft = () => {
   } catch (_) { return null; }
 };
 
-// ── Main component ────────────────────────────────────────────────
+// ── Main component
 export default function CreateBusiness({ onSuccess, onCancel, existingBusiness }) {
   const navigate = useNavigate();
 
@@ -205,7 +203,7 @@ export default function CreateBusiness({ onSuccess, onCancel, existingBusiness }
     try { sessionStorage.removeItem(DRAFT_KEY); } catch (_) {}
   };
 
-  // ── Validation ───────────────────────────────────────────────
+  // ── Validation
   const validateStep0 = () => {
     const errs = {};
     if (!basic.name.trim())         errs.name = 'Business name is required';
@@ -261,7 +259,6 @@ export default function CreateBusiness({ onSuccess, onCancel, existingBusiness }
     setStep(s => s + 1);
   };
 
-  // ── Submit ───────────────────────────────────────────────────
   const handleSubmit = async () => {
     setError('');
     const errs = validateStep2();

@@ -1,4 +1,5 @@
 import { useEffect, useState, useRef } from 'react';
+import { createPortal } from 'react-dom';
 import { useSearchParams, useNavigate } from 'react-router-dom';
 import { getMyBusinesses } from '../api/business';
 import { getMyServices, createService, updateService, deleteService } from '../api/services';
@@ -9,11 +10,11 @@ import '../styles/owner.css';
 import '../components/LocationFields.css';
 import './ManageServices.css';
 
-// ── Draft keys ───────────────────────────────────────────────────
+// ── Draft keys 
 const DRAFT_KEY      = 'manageServices_draft';
 const EDIT_DRAFT_KEY = 'manageServices_editDraft';
 
-// ── Session-storage helpers ──────────────────────────────────────
+// ── Session-storage helpers 
 const saveDraft     = d  => { try { sessionStorage.setItem(DRAFT_KEY,      JSON.stringify(d));  } catch (_) {} };
 const loadDraft     = () => { try { const d = sessionStorage.getItem(DRAFT_KEY);      return d ? JSON.parse(d) : null; } catch (_) { return null; } };
 const clearDraft    = () => { try { sessionStorage.removeItem(DRAFT_KEY);      } catch (_) {} };
@@ -21,8 +22,7 @@ const saveEditDraft = d  => { try { sessionStorage.setItem(EDIT_DRAFT_KEY, JSON.
 const loadEditDraft = () => { try { const d = sessionStorage.getItem(EDIT_DRAFT_KEY); return d ? JSON.parse(d) : null; } catch (_) { return null; } };
 const clearEditDraft= () => { try { sessionStorage.removeItem(EDIT_DRAFT_KEY); } catch (_) {} };
 
-// ── Constants ────────────────────────────────────────────────────
-const EMPTY_LOC = { address: '', pincode: '', city: '', state: '', country: '' };
+const EMPTY_LOC = { address: '', pincode: '', city: '', state: '', country: '', latitude: null, longitude: null };
 const emptyForm = {
   name: '', description: '', price: '',
   serviceType: 'FIXED', duration: '', gapMinutes: '',
@@ -67,7 +67,6 @@ const initFromDraft = (urlBizId) => {
   };
 };
 
-// ── Service Type Toggle ──────────────────────────────────────────
 function ServiceTypeToggle({ value, onChange }) {
   return (
     <div className="ms-type-toggle">
@@ -256,7 +255,67 @@ function PaymentAccountSelector({ businessId, value, onChange }) {
     );
 }
 
-// ── Service form (shared by create + edit) ───────────────────────
+// ── Category dropdown menu — rendered via a portal into document.body ──
+// The trigger lives inside a scrollable modal (.ms-modal-body). A normal
+// position:absolute menu gets clipped by that scroll container, and
+// position:fixed alone doesn't work either since it still needs real
+// pixel coordinates (percentage `top` values resolve against the
+// viewport, not the trigger). Portaling + measuring the trigger's
+// on-screen position with getBoundingClientRect sidesteps both problems.
+function CategoryMenuPortal({ anchorRef, open, options, selectedVal, onSelect, onRequestClose }) {
+  const [pos, setPos] = useState(null);
+
+  useEffect(() => {
+    if (!open || !anchorRef.current) { setPos(null); return; }
+    const updatePos = () => {
+      const r = anchorRef.current.getBoundingClientRect();
+      setPos({ top: r.bottom + 4, left: r.left, width: r.width });
+    };
+    updatePos();
+    window.addEventListener('scroll', updatePos, true);
+    window.addEventListener('resize', updatePos);
+    return () => {
+      window.removeEventListener('scroll', updatePos, true);
+      window.removeEventListener('resize', updatePos);
+    };
+  }, [open, anchorRef]);
+
+  useEffect(() => {
+    if (!open) return;
+    const handleOutside = (e) => {
+      if (
+        anchorRef.current && !anchorRef.current.contains(e.target) &&
+        !e.target.closest('.ms-cat-menu-portal')
+      ) {
+        onRequestClose();
+      }
+    };
+    document.addEventListener('mousedown', handleOutside);
+    return () => document.removeEventListener('mousedown', handleOutside);
+  }, [open, anchorRef, onRequestClose]);
+
+  if (!open || !pos) return null;
+
+  return createPortal(
+    <div
+      className="ms-cat-menu ms-cat-menu-portal"
+      style={{ position: 'fixed', top: pos.top, left: pos.left, width: pos.width, right: 'auto' }}
+    >
+      {options.map(opt => (
+        <div
+          key={opt.val}
+          className={`ms-cat-option ${selectedVal === opt.val ? 'selected' : ''}`}
+          onClick={() => onSelect(opt.val)}
+        >
+          <span className="ms-cat-option-icon">{opt.icon}</span>
+          <span>{opt.label}</span>
+        </div>
+      ))}
+    </div>,
+    document.body
+  );
+}
+
 function ServiceForm({
   form, setForm, onSubmit, submitting,
   submitLabel, onCancel, showBulk,
@@ -265,6 +324,8 @@ function ServiceForm({
   clearFieldError = () => {} ,
   businessId
 }) {
+  const catTriggerRef = useRef(null);
+
   return (
     <form onSubmit={onSubmit} noValidate>  
       <div className="grid grid-2">
@@ -319,6 +380,7 @@ function ServiceForm({
           <label className="form-label">Category</label>
           <div className={`ms-cat-dropdown ${form._catOpen ? 'ms-cat-open' : ''}`}>
             <button
+              ref={catTriggerRef}
               type="button"
               className="ms-cat-trigger"
               onClick={() => setForm({ ...form, _catOpen: !form._catOpen })}
@@ -331,22 +393,14 @@ function ServiceForm({
               })()}
               <span className="ms-cat-arrow">{form._catOpen ? '▲' : '▼'}</span>
             </button>
-            {form._catOpen && (
-              <div className="ms-cat-menu">
-                {CATEGORY_OPTIONS.map(opt => (
-                  <div
-                    key={opt.val}
-                    className={`ms-cat-option ${form.category === opt.val ? 'selected' : ''}`}
-                    onClick={() => {
-                      setForm({ ...form, category: opt.val, _catOpen: false });
-                    }}
-                  >
-                    <span className="ms-cat-option-icon">{opt.icon}</span>
-                    <span>{opt.label}</span>
-                  </div>
-                ))}
-              </div>
-            )}
+            <CategoryMenuPortal
+              anchorRef={catTriggerRef}
+              open={!!form._catOpen}
+              options={CATEGORY_OPTIONS}
+              selectedVal={form.category}
+              onSelect={(val) => setForm({ ...form, category: val, _catOpen: false })}
+              onRequestClose={() => setForm({ ...form, _catOpen: false })}
+            />
           </div>
         </div>
       </div>
@@ -492,7 +546,6 @@ function ServiceForm({
   );
 }
 
-// ── Edit Modal ───────────────────────────────────────────────────
 function EditServiceModal({ service, onClose, onSaved }) {
   const buildForm = (svc) => ({
     name:        svc.name        || '',
@@ -504,11 +557,13 @@ function EditServiceModal({ service, onClose, onSaved }) {
     category:    svc.category    || '',
     _catOpen: false,
     location: {
-      address: svc.address || '',
-      pincode: svc.pincode || '',
-      city:    svc.city    || '',
-      state:   svc.state   || '',
-      country: svc.country || '',
+      address:   svc.address   || '',
+      pincode:   svc.pincode   || '',
+      city:      svc.city      || '',
+      state:     svc.state     || '',
+      country:   svc.country   || '',
+      latitude:  svc.latitude  ?? null,
+      longitude: svc.longitude ?? null,
     },
     _serviceId: svc.id,
   });
@@ -599,8 +654,7 @@ function EditServiceModal({ service, onClose, onSaved }) {
   };
 
   return (
-    <div className="owner-modal-overlay"
-         onClick={e => e.target === e.currentTarget && handleClose()}>
+    <div className="owner-modal-overlay">
       <div className="owner-modal ms-modal">
         <div className="owner-modal-header">
           <span className="owner-modal-title">✏️ Edit Service</span>
@@ -657,7 +711,6 @@ function DeleteServiceModal({ service, onConfirm, onClose, loading }) {
   );
 }
 
-// ── Service Card ─────────────────────────────────────────────────
 function ServiceCard({ s, onEdit, onDelete }) {
   const typeLabel      = s.serviceType === 'CONSULTATION' ? 'Consultation' : 'Fixed';
   const typeBadgeClass = s.serviceType === 'CONSULTATION' ? 'ms-badge-consult' : 'ms-badge-fixed';
@@ -747,7 +800,6 @@ function ServiceCard({ s, onEdit, onDelete }) {
   );
 }
 
-// ── Main page ────────────────────────────────────────────────────
 export default function ManageServices() {
   const [searchParams, setSearchParams] = useSearchParams();
   const navigate   = useNavigate();
@@ -771,12 +823,11 @@ export default function ManageServices() {
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [deleteLoading, setDeleteLoading] = useState(false);
 
-  // ── Persist draft on every relevant state change ─────────────────
+  // ── Persist draft on every relevant state change
   useEffect(() => {
     saveDraft({ form, showForm, bulkMode, selectedBusiness });
   }, [form, showForm, bulkMode, selectedBusiness]);
 
-  // ── Load approved businesses ─────────────────────────────────────
   useEffect(() => {
     getMyBusinesses()
       .then(r => {
@@ -819,7 +870,7 @@ export default function ManageServices() {
     e.preventDefault();
     setError('');
 
-    // ── Validate all fields, collect all errors at once ───────────
+    // ── Validate all fields, collect all errors at once 
     const errs = {};
     if (!form.name.trim())
       errs.name = 'Service name is required';
@@ -841,7 +892,6 @@ export default function ManageServices() {
 
     setFormErrors(errs);
 
-    // ── Validate location via ref ─────────────────────────────────
     let locationValid = true;
     if (!bulkMode && createLocationRef.current) {
       locationValid = createLocationRef.current.validate();
@@ -855,7 +905,7 @@ export default function ManageServices() {
       return;
     }
 
-    // ── All valid — submit ────────────────────────────────────────
+    // ── All valid — submit 
     const base = {
       businessId:  parseInt(selectedBusiness),
       name:        form.name.trim(),

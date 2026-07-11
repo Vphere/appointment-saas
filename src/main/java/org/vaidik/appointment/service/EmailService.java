@@ -27,11 +27,6 @@ public class EmailService {
     private static final DateTimeFormatter TIME_FMT = DateTimeFormatter.ofPattern("HH:mm");
     private static final DateTimeFormatter DATE_FMT = DateTimeFormatter.ofPattern("dd MMM yyyy");
 
-
-    // ─────────────────────────────────────────────────────────────────────────
-    //  OTP — Password Reset
-    // ─────────────────────────────────────────────────────────────────────────
-
     @Async
     public void sendOtpEmail(String toEmail, String otp) {
         String subject = "Your Password Reset OTP — BookEase";
@@ -115,10 +110,6 @@ public class EmailService {
         sendHtmlEmail(toEmail, subject, html, "OTP_PASSWORD_RESET");
     }
 
-    // ─────────────────────────────────────────────────────────────────────────
-    //  Booking Created — sent to customer when appointment is first made
-    // ─────────────────────────────────────────────────────────────────────────
-
     @Async
     public void sendBookingCreatedEmail(Appointment appointment) {
         String to       = appointment.getUser().getEmail();
@@ -157,10 +148,6 @@ public class EmailService {
         sendHtmlEmail(to, subject, html, "BOOKING_CREATED");
     }
 
-    // ─────────────────────────────────────────────────────────────────────────
-    //  Deposit Confirmed
-    // ─────────────────────────────────────────────────────────────────────────
-
     @Async
     public void sendDepositConfirmationEmail(Appointment appointment,
                                              org.vaidik.appointment.entity.Payment payment) {
@@ -189,10 +176,6 @@ public class EmailService {
         );
         sendHtmlEmail(to, subject, html, "DEPOSIT_CONFIRMATION");
     }
-
-    // ─────────────────────────────────────────────────────────────────────────
-    //  Appointment Confirmed by owner (replaces generic status-change for CONFIRMED)
-    // ─────────────────────────────────────────────────────────────────────────
 
     @Async
     public void sendServiceConfirmedEmail(Appointment appointment) {
@@ -229,10 +212,6 @@ public class EmailService {
         sendHtmlEmail(to, subject, html, "SERVICE_CONFIRMED");
     }
 
-    // ─────────────────────────────────────────────────────────────────────────
-    //  Status Change — used only for CANCELLED (by owner) now
-    // ─────────────────────────────────────────────────────────────────────────
-
     @Async
     public void sendStatusChangeEmail(Appointment appointment) {
         // Only send for CANCELLED status — CONFIRMED is handled by sendServiceConfirmedEmail
@@ -264,10 +243,6 @@ public class EmailService {
         );
         sendHtmlEmail(to, subject, html, "STATUS_CHANGE_CANCELLED");
     }
-
-    // ─────────────────────────────────────────────────────────────────────────
-    //  Appointment Reminder
-    // ─────────────────────────────────────────────────────────────────────────
 
     @Async
     public void sendReminderEmail(Appointment appointment) {
@@ -302,10 +277,6 @@ public class EmailService {
         sendHtmlEmail(to, subject, html, "REMINDER");
     }
 
-    // ─────────────────────────────────────────────────────────────────────────
-    //  Cancellation by Customer → notify owner
-    // ─────────────────────────────────────────────────────────────────────────
-
     @Async
     public void sendCancellationByUserEmail(Appointment appointment) {
         String ownerEmail    = appointment.getBusiness().getOwner().getEmail();
@@ -335,10 +306,6 @@ public class EmailService {
         );
         sendHtmlEmail(ownerEmail, subject, html, "CANCELLATION_NOTICE");
     }
-
-    // ─────────────────────────────────────────────────────────────────────────
-    //  Refund Notification
-    // ─────────────────────────────────────────────────────────────────────────
 
     @Async
     public void sendRefundNotificationEmail(Appointment appointment,
@@ -378,10 +345,6 @@ public class EmailService {
         sendHtmlEmail(to, subject, html, "REFUND_NOTIFICATION");
     }
 
-    // ─────────────────────────────────────────────────────────────────────────
-    //  Service Completion Consent (OTP + Link)
-    // ─────────────────────────────────────────────────────────────────────────
-
     @Async
     public void sendCompletionConsentEmail(Appointment appointment,
                                            String otp,
@@ -391,9 +354,6 @@ public class EmailService {
         String date     = appointment.getAppointmentDate().format(DATE_FMT);
         String time     = appointment.getAppointmentTime().format(TIME_FMT);
 
-        // Use configured frontend URL — NOT hardcoded localhost.
-        // frontendUrl may be a comma-separated list of allowed origins (for CORS);
-        // links sent in emails must use exactly ONE concrete, public origin.
         String linkBaseUrl = resolvePrimaryFrontendUrl();
         String confirmLink = linkBaseUrl + "/consent/" + token;
         String disputeLink = linkBaseUrl + "/consent/" + token + "?dispute=true";
@@ -524,10 +484,6 @@ public class EmailService {
         sendHtmlEmail(to, subject, html, "OTP_COMPLETION_CONSENT");
     }
 
-    // ─────────────────────────────────────────────────────────────────────────
-    //  Service Completed (after customer confirms via OTP/link + remaining paid)
-    // ─────────────────────────────────────────────────────────────────────────
-
     @Async
     public void sendServiceCompletedEmail(Appointment appointment) {
         String to       = appointment.getUser().getEmail();
@@ -553,10 +509,6 @@ public class EmailService {
         sendHtmlEmail(to, subject, html, "SERVICE_COMPLETED");
     }
 
-    // ─────────────────────────────────────────────────────────────────────────
-    //  Business Deletion OTP
-    // ─────────────────────────────────────────────────────────────────────────
-
     @Async
     public void sendBusinessDeletionOtpEmail(String toEmail, String ownerName,
                                              String businessName, String otp) {
@@ -577,10 +529,6 @@ public class EmailService {
         );
         sendHtmlEmail(toEmail, subject, html, "OTP_BUSINESS_DELETION");
     }
-
-    // ─────────────────────────────────────────────────────────────────────────
-    //  Business Closure — customer notification
-    // ─────────────────────────────────────────────────────────────────────────
 
     @Async
     public void sendBusinessClosureAppointmentCancelEmail(Appointment appointment) {
@@ -608,10 +556,6 @@ public class EmailService {
         );
         sendHtmlEmail(to, subject, html, "BUSINESS_CLOSURE_CANCEL");
     }
-
-    // ─────────────────────────────────────────────────────────────────────────
-    //  Account Moderation
-    // ─────────────────────────────────────────────────────────────────────────
 
     @Async
     public void sendAccountDeletionEmail(String toEmail, String userName, String reason,
@@ -701,10 +645,6 @@ public class EmailService {
         sendHtmlEmail(ownerEmail, subject, html, "ACCOUNT_DELETION_APPOINTMENTS_CANCELLED");
     }
 
-    // ─────────────────────────────────────────────────────────────────────────
-    //  Slot Expired
-    // ─────────────────────────────────────────────────────────────────────────
-
     public void sendSlotExpiredEmail(Appointment appointment) {
         String to       = appointment.getUser().getEmail();
         String userName = userName(appointment.getUser());
@@ -729,10 +669,6 @@ public class EmailService {
         sendHtmlEmail(to, subject, html, "SLOT_EXPIRED");
     }
 
-    // ─────────────────────────────────────────────────────────────────────────
-    //  Deposit Nudge — sent ~10 min before slot expires if deposit not yet paid
-    // ─────────────────────────────────────────────────────────────────────────
-
     @Async
     public void sendDepositNudgeEmail(Appointment appointment, int minutesLeft) {
         String to       = appointment.getUser().getEmail();
@@ -741,9 +677,6 @@ public class EmailService {
         String time     = appointment.getAppointmentTime().format(TIME_FMT);
         double depositAmount = appointment.getService().getPrice() * 0.30;
 
-        // This is also the first email the user receives for this booking —
-        // we deliberately hold it until 10 min in so that users who pay quickly
-        // never see a "pending payment" email at all.
         String subject = "Action needed: pay deposit to keep your slot — " + appointment.getService().getName();
         String html = buildEmailHtml(
                 "⏳ Complete Your Deposit to Secure This Slot",
@@ -771,10 +704,6 @@ public class EmailService {
         sendHtmlEmail(to, subject, html, "DEPOSIT_NUDGE");
     }
 
-    // ─────────────────────────────────────────────────────────────────────────
-    //  Private helpers
-    // ─────────────────────────────────────────────────────────────────────────
-
     private void sendHtmlEmail(String to, String subject, String html) {
         sendHtmlEmail(to, subject, html, "GENERAL");
     }
@@ -787,13 +716,6 @@ public class EmailService {
         }
     }
 
-    /**
-     * Resolves a single, concrete frontend origin from {@code app.frontend.url}.
-     * That property may legitimately hold a comma-separated list of allowed
-     * origins (used for CORS), but any URL embedded in an email — logo src,
-     * confirm/dispute links — must point to exactly one public, reachable origin.
-     * Always takes the first entry in the list, trimmed.
-     */
     private String resolvePrimaryFrontendUrl() {
         if (frontendUrl == null || frontendUrl.isBlank()) {
             return "";
@@ -809,20 +731,14 @@ public class EmailService {
         return baseUrl;
     }
 
-    /** Reusable branded header block */
     private String buildHeader(String title, String accentColor) {
-        // IMPORTANT: do NOT use inline base64 (data:) image URIs here.
-        // Brevo's transactional email API strips/blocks inline data: URIs from htmlContent
-        // for spam/security reasons, which causes the logo to silently fail to render
-        // (even though the same HTML renders fine when previewed directly in a browser).
-        // We must reference the logo via a real hosted HTTPS URL on the deployed frontend.
+
         String baseUrl = resolvePrimaryFrontendUrl();
         String logoUrl = !baseUrl.isBlank()
                 ? baseUrl + "/bookease-logo-email.png"
                 : "";
 
         String logoHtml = logoUrl.isBlank()
-                // Fallback: emoji box (no frontend URL configured)
                 ? """
                   <div style="width:40px;height:40px;border-radius:8px;
                               background:linear-gradient(135deg,#6366f1,#8b5cf6);
@@ -830,7 +746,6 @@ public class EmailService {
                               font-size:22px;line-height:40px;text-align:center;">
                     📅
                   </div>"""
-                // Full BookEase logo (icon + wordmark), hosted on the frontend
                 : """
                   <img src="%s"
                        alt="BookEase"

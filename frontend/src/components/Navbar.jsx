@@ -1,5 +1,6 @@
 import { useState, useRef, useEffect } from 'react';
 import { NavLink, useNavigate } from 'react-router-dom';
+import { Sun, Moon } from 'lucide-react';
 import { useAuth } from '../context/useAuth';
 import BookEaseLogo from './BookEaseLogo';
 import './Navbar.css';

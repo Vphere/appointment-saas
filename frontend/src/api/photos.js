@@ -1,7 +1,6 @@
 import api from './axiosInstance';
 
-export const getPhotos = (serviceId) =>
-  api.get(`/api/photos/service/${serviceId}`);
+export const getPhotos = (serviceId) => api.get(`/api/photos/service/${serviceId}`);
 
 export const uploadPhoto = (serviceId, file, caption = '') => {
   const fd = new FormData();
@@ -12,5 +11,4 @@ export const uploadPhoto = (serviceId, file, caption = '') => {
   });
 };
 
-export const deletePhoto = (photoId) =>
-  api.delete(`/api/photos/${photoId}`);
+export const deletePhoto = (photoId) => api.delete(`/api/photos/${photoId}`);

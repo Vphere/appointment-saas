@@ -20,7 +20,6 @@ import java.time.LocalTime;
                 @Index(name = "idx_appointment_service_date",   columnList = "service_id,appointment_date"),
                 @Index(name = "idx_appointment_business_date",  columnList = "business_id,appointment_date"),
                 @Index(name = "idx_appointment_status",         columnList = "status"),
-                // Composite index used by double-booking guard query
                 @Index(name = "idx_appointment_slot_lookup",    columnList = "service_id,appointment_date,appointment_time,status")
         }
 )
@@ -76,7 +75,6 @@ public class Appointment {
     @Column(name = "deposit_nudge_sent", nullable = false)
     private Boolean depositNudgeSent = false;
 
-    // ── Payment fields ─────────────────────────────────────────────
     @Enumerated(EnumType.STRING)
     @Column(name = "payment_status", length = 40)
     @Builder.Default

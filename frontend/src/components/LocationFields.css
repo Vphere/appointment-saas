@@ -72,7 +72,7 @@
 .lf-pincode-error {
   display: block;
   font-size: 0.78rem;
-  color: #fbbf24;           /* amber — not a hard error, just a fallback */
+  color: #fbbf24;           
   margin-top: 6px;
   padding: 8px 12px;
   background: rgba(251,191,36,0.07);
@@ -111,6 +111,40 @@
 @media (max-width: 560px) {
   .lf-mode-toggle          { grid-template-columns: 1fr; }
   .lf-location-fields-grid { grid-template-columns: 1fr; }
+}
+
+/* ── Precise location (map) section ── */
+.lf-map-section {
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid rgba(255,255,255,0.06);
+}
+
+/* Primary "Quick Locate" box at the top — visually distinct so it reads
+   as the recommended first step, not just another form section */
+.lf-map-primary {
+  margin-top: 12px;
+  margin-bottom: 20px;
+  padding: 16px;
+  border: 1px solid rgba(108,99,255,0.25);
+  border-top: 1px solid rgba(108,99,255,0.25);
+  border-radius: 12px;
+  background: rgba(108,99,255,0.05);
+}
+
+.lf-map-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.lf-map-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
 }
 
 /* ── Field-level validation error ── */

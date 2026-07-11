@@ -4,12 +4,10 @@ import api from "../api/axiosInstance";
 import { useAuth } from "../context/useAuth";
 import "./ProfilePage.css";
 
-// ─── helpers ──────────────────────────────────────────────────────────────────
 function getInitials(name = "") {
   return name.split(" ").map((w) => w[0]).join("").slice(0, 2).toUpperCase();
 }
 
-// ─── Validation ───────────────────────────────────────────────────────────────
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const PHONE_REGEX = /^\+?[\d\s\-().]{7,15}$/;
 
@@ -28,7 +26,6 @@ function validateProfileForm(form) {
   return errors;
 }
 
-// ─── Password policy ─────────────────────────────────────────────────────────
 function getPasswordPolicyErrors(password) {
   const errors = [];
   if (!password || password.length < 8)   errors.push("At least 8 characters");
@@ -60,7 +57,6 @@ function PasswordPolicyHints({ password }) {
   );
 }
 
-// ─── Atoms ────────────────────────────────────────────────────────────────────
 function Avatar({ name, size = 72 }) {
   return (
     <div className="pp-avatar" style={{ width: size, height: size, fontSize: size * 0.32 }}>
@@ -141,13 +137,9 @@ function GhostBtn({ children, onClick }) {
   );
 }
 
-// ─── Constants ────────────────────────────────────────────────────────────────
 const ROLE_LABELS = { CUSTOMER: "Customer", BUSINESS_OWNER: "Business Owner" };
 const TABS = [{ id: "Profile", icon: "👤" }, { id: "Security", icon: "🔒" }];
 
-// ══════════════════════════════════════════════════════════════════════════════
-// PROFILE TAB
-// ══════════════════════════════════════════════════════════════════════════════
 function ProfileTab({ user, onSaved }) {
   const { loginUser } = useAuth();
   const [editing, setEditing]         = useState(false);
@@ -272,9 +264,6 @@ function ProfileTab({ user, onSaved }) {
   );
 }
 
-// ══════════════════════════════════════════════════════════════════════════════
-// SECURITY TAB
-// ══════════════════════════════════════════════════════════════════════════════
 function SecurityTab({ user }) {
   const provider = user?.provider ?? "LOCAL";
   const isOAuth  = provider !== "LOCAL";
@@ -375,9 +364,6 @@ function SecurityTab({ user }) {
   );
 }
 
-// ══════════════════════════════════════════════════════════════════════════════
-// MAIN PAGE
-// ══════════════════════════════════════════════════════════════════════════════
 export default function ProfilePage() {
   const [user, setUser]               = useState(null);
   const [pageLoading, setPageLoading] = useState(true);

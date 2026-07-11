@@ -32,13 +32,11 @@ public class UserProfileService {
     public UpdateProfileResponse updateProfile(String currentEmail, UpdateProfileRequest request) {
         User user = findByEmail(currentEmail);
 
-        // ── Name ─────────────────────────────────────────────────────────────
         if (request.getName() == null || request.getName().isBlank()) {
             throw new IllegalArgumentException("Full name cannot be empty.");
         }
         user.setName(request.getName().trim());
 
-        // ── Email ─────────────────────────────────────────────────────────────
         if (request.getEmail() == null || request.getEmail().isBlank()) {
             throw new IllegalArgumentException("Email address cannot be empty.");
         }
@@ -62,7 +60,7 @@ public class UserProfileService {
 
         user.setEmail(newEmail);
 
-        // ── Phone (optional but validated when provided) ──────────────────────
+        // ── Phone (optional but validated when provided)
         if (request.getPhone() != null && !request.getPhone().isBlank()) {
             String phone = request.getPhone().trim();
             if (phone.matches(".*[a-zA-Z].*")) {
@@ -90,7 +88,7 @@ public class UserProfileService {
 
         userRepository.save(user);
 
-        // ── Mint a new access token if the email changed ──────────────────────
+        // ── Mint a new access token if the email changed
         String newToken = null;
         if (emailChanged) {
             newToken = jwtUtil.generateToken(
@@ -127,8 +125,6 @@ public class UserProfileService {
         user.setPassword(passwordEncoder.encode(newPwd));
         userRepository.save(user);
     }
-
-    // ── helpers ──────────────────────────────────────────────────────────────
 
     private User findByEmail(String email) {
         return userRepository.findByEmail(email)

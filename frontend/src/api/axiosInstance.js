@@ -1,4 +1,3 @@
-// axiosInstance.js
 import axios from 'axios';
 import { getInMemoryToken, setInMemoryToken, clearInMemoryToken, getTokenExpiry, setTokenExpiry } from '../context/tokenStore';
 
@@ -8,7 +7,7 @@ const api = axios.create({
   withCredentials: true,
 });
 
-// ── Public routes that never need an access token ─────────────────
+// Public routes that never need an access token
 // The request interceptor skips the refresh-or-redirect logic for these
 // so that unauthenticated users can still call them even when the refresh
 // token cookie is absent or invalid (e.g. a user who forgot their password
@@ -28,7 +27,7 @@ function isPublicRoute(url) {
   return PUBLIC_ROUTES.some((route) => url?.includes(route));
 }
 
-// ── Proactive refresh ─────────────────────────────────────────────
+// Proactive refresh
 // Refresh the access token if it expires within the next 60 seconds.
 // Called on every outgoing *protected* request so the token is always
 // fresh even after the tab has been in the background for a long time.
@@ -78,7 +77,7 @@ async function refreshIfNeeded() {
   return proactiveRefreshPromise;
 }
 
-// ── Request interceptor ───────────────────────────────────────────
+// Request interceptor 
 api.interceptors.request.use(async (config) => {
   // Public routes: skip refresh logic entirely — just send the request as-is.
   // This is what fixes the forgot-password redirect bug: a user with no session
@@ -92,7 +91,7 @@ api.interceptors.request.use(async (config) => {
   return config;
 });
 
-// ── Response interceptor (fallback for unexpected 401s) ───────────
+// Response interceptor (fallback for unexpected 401s)
 let isRefreshing = false;
 let failedQueue  = [];
 

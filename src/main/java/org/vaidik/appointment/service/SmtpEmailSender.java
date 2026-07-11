@@ -16,6 +16,7 @@ public class SmtpEmailSender implements EmailTransport {
 
     @Override
     public void send(String to, String subject, String html) throws Exception {
+        // MimeMessage Allows HTML, Images, Attachments instead of plain text.
         MimeMessage message = mailSender.createMimeMessage();
         MimeMessageHelper helper = new MimeMessageHelper(message, true, "UTF-8");
         helper.setTo(to);

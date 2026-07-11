@@ -3,10 +3,7 @@ import { useSearchParams } from 'react-router-dom';
 import { getMyBusinesses } from '../api/business';
 import { getMyServices, serviceDropdownLabel } from '../api/services';
 import {
-  getWorkingHoursByService,
-  saveWorkingHours,
-  updateWorkingHours,
-  bulkSaveWorkingHours,
+  getWorkingHoursByService, saveWorkingHours, updateWorkingHours, bulkSaveWorkingHours,
 } from '../api/workingHours';
 import { getHolidays, addHoliday, deleteHoliday } from '../api/holidays';
 import { getPhotos, uploadPhoto, deletePhoto } from '../api/photos';
@@ -25,7 +22,6 @@ function resolvePhotoUrl(url) {
   return `${BASE_URL}${url.startsWith('/') ? '' : '/'}${url}`;
 }
 
-
 const DAYS = ['MONDAY','TUESDAY','WEDNESDAY','THURSDAY','FRIDAY','SATURDAY','SUNDAY'];
 const DAY_LABELS = {
   MONDAY:'Monday', TUESDAY:'Tuesday', WEDNESDAY:'Wednesday',
@@ -41,7 +37,7 @@ function toTimeString(val) {
 }
 function toInputTime(val) { return val ? String(val).slice(0, 5) : ''; }
 
-// ── Format a yyyy-mm-dd string for display ────────────────────────
+// ── Format a yyyy-mm-dd string for display
 function formatDateDisplay(iso) {
   if (!iso) return '';
   const d = new Date(iso + 'T00:00:00');
@@ -185,7 +181,7 @@ function DateInput({ value, onChange, min, placeholder = 'Select a date…' }) {
   );
 }
 
-// ── Business + Service selector ───────────────────────────────────
+// ── Business + Service selector 
 function BusinessServiceSelector({
   businesses,
   selectedBusiness, onBusinessChange,
@@ -237,9 +233,7 @@ function BusinessServiceSelector({
   );
 }
 
-// ══════════════════════════════════════════════════════════════════
 // WORKING HOURS TAB
-// ══════════════════════════════════════════════════════════════════
 function WorkingHoursTab({ businesses }) {
   const [searchParams]                          = useSearchParams();
   const preSelectedBusinessId                   = searchParams.get('businessId');
@@ -495,9 +489,8 @@ function WorkingHoursTab({ businesses }) {
   );
 }
 
-// ══════════════════════════════════════════════════════════════════
 // HOLIDAYS TAB
-// ══════════════════════════════════════════════════════════════════
+
 function HolidaysTab({ businesses }) {
   const [selectedBusiness, setSelectedBusiness] = useState('');
   const [services, setServices]                 = useState([]);
@@ -737,9 +730,8 @@ function HolidaysTab({ businesses }) {
   );
 }
 
-// ══════════════════════════════════════════════════════════════════
 // PHOTOS TAB
-// ══════════════════════════════════════════════════════════════════
+
 function PhotosTab({ businesses }) {
   const [selectedBusiness, setSelectedBusiness] = useState('');
   const [services, setServices]                 = useState([]);
@@ -985,9 +977,8 @@ function PhotosTab({ businesses }) {
   );
 }
 
-// ══════════════════════════════════════════════════════════════════
 // MAIN PAGE
-// ══════════════════════════════════════════════════════════════════
+
 export default function BusinessSettings() {
   const [businesses, setBusinesses] = useState([]);
   const [tab, setTab]               = useState('hours');

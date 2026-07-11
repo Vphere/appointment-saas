@@ -93,7 +93,7 @@ export default function AdminDashboard() {
   return (
     <div className="page-container adb-root">
 
-      {/* ── Page Header ─────────────────────────────────────────────── */}
+      {/* ── Page Header */}
       <div className="adb-page-header">
         <div className="adb-page-header-left">
           <div className="adb-page-badge">ADMIN</div>
@@ -107,7 +107,7 @@ export default function AdminDashboard() {
         </div>
       </div>
 
-      {/* ── Businesses ──────────────────────────────────────────────── */}
+      {/* ── Businesses  */}
       <SectionHeader icon="🏢" title="Businesses" />
       <div className="adb-kpi-grid adb-grid-4">
         <KpiCard icon="📊" label="Total Registered"  value={stats.totalBusinesses}   color="#6366f1" />
@@ -119,7 +119,7 @@ export default function AdminDashboard() {
       </div>
       <RateBar label="Business Approval Rate" value={approvalRate} color="#10b981" />
 
-      {/* ── Users ───────────────────────────────────────────────────── */}
+      {/* ── Users  */}
       <SectionHeader icon="👤" title="Users" />
       <div className="adb-kpi-grid adb-grid-3">
         <KpiCard icon="👥" label="Total Users"      value={stats.totalUsers}              color="#6366f1" />
@@ -127,7 +127,7 @@ export default function AdminDashboard() {
         <KpiCard icon="🏢" label="Business Owners"  value={stats.totalBusinessOwners}     color="#8b5cf6" />
       </div>
 
-      {/* ── Appointments ────────────────────────────────────────────── */}
+      {/* ── Appointments  */}
       <SectionHeader icon="📅" title="Appointments" />
       <div className="adb-kpi-grid adb-grid-3">
         <KpiCard icon="📋" label="Total Bookings" value={stats.totalAppointments}    color="#6366f1" />
@@ -138,7 +138,7 @@ export default function AdminDashboard() {
       </div>
       <RateBar label="Appointment Completion Rate" value={completionRate}   color="#6366f1" />
 
-      {/* ── Reviews ─────────────────────────────────────────────────── */}
+      {/* ── Reviews  */}
       <SectionHeader icon="⭐" title="Reviews" />
       <div className="adb-kpi-grid adb-grid-2">
         <KpiCard icon="💬" label="Total Reviews"      value={stats.totalReviews}   color="#6366f1" />
@@ -147,7 +147,7 @@ export default function AdminDashboard() {
           color="#f59e0b" />
       </div>
 
-      {/* ── Quick Actions ────────────────────────────────────────────── */}
+      {/* ── Quick Actions  */}
       <SectionHeader icon="⚡" title="Quick Actions" />
       <div className="adb-actions-grid">
         <QuickAction

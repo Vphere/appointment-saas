@@ -27,7 +27,7 @@ public class SlotService {
                                                 LocalDate date,
                                                 int requestedDuration) {
 
-        // ── 1. Load service ───────────────────────────────────────
+        // ── 1. Load service
         ServiceOffering service = serviceOfferingRepository.findById(serviceId)
                 .orElseThrow(() -> new ResponseStatusException(
                         HttpStatus.NOT_FOUND, "Service not found"));
@@ -65,7 +65,7 @@ public class SlotService {
                             "Please edit the service and set a valid duration.");
         }
 
-        // ── 3. Working hours ──────────────────────────────────────
+        // ── 3. Working hours
         DayOfWeek day = date.getDayOfWeek();
         Optional<WorkingHours> workingHoursOpt =
                 workingHoursRepository.findByServiceIdAndDayOfWeek(serviceId, day);
@@ -78,7 +78,7 @@ public class SlotService {
 
         Long businessId   = workingHours.getService().getBusiness().getId();
 
-        // ── 4. Holiday check ──────────────────────────────────────
+        // ── 4. Holiday check
         boolean isHoliday = holidayRepository
                 .findByBusinessIdAndServiceIdOrAllServices(businessId, serviceId)
                 .stream()
@@ -89,7 +89,7 @@ public class SlotService {
         LocalTime start = workingHours.getStartTime();
         LocalTime end   = workingHours.getEndTime();
 
-        // ── 5. Generate slots ─────────────────────────────────────
+        // ── 5. Generate slots
 
         List<LocalTime> generatedSlots = new ArrayList<>();
         LocalTime current = start;
@@ -108,7 +108,7 @@ public class SlotService {
             generatedSlots.removeIf(slot -> !slot.isAfter(now));
         }
 
-        // ── 6. Filter out booked slots ────────────────────────────
+        // ── 6. Filter out booked slots
         List<Appointment> bookings = appointmentRepository
                 .findByServiceIdAndAppointmentDate(serviceId, date);
 

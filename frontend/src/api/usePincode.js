@@ -1,4 +1,3 @@
-// src/hooks/usePincode.js
 // Uses India Post / Postalpincode.in API — free, no auth needed
 
 import { useState, useCallback } from 'react';

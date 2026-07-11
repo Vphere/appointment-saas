@@ -59,14 +59,18 @@ export default function Register() {
   const [loading, setLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [passwordTouched, setPasswordTouched] = useState(false);
+  const [alreadyRegistered, setAlreadyRegistered] = useState(null); // null | 'password' | 'google'
 
-  const handleChange = (e) => setForm({ ...form, [e.target.name]: e.target.value });
+  const handleChange = (e) => {
+    setAlreadyRegistered(null);
+    setForm({ ...form, [e.target.name]: e.target.value });
+  };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError('');
+    setAlreadyRegistered(null);
 
-    // Front-end password policy check before sending to server
     const pwdErrors = getPasswordErrors(form.password);
     if (pwdErrors.length > 0) {
       setPasswordTouched(true);
@@ -80,7 +84,14 @@ export default function Register() {
       setSuccess(true);
       setTimeout(() => navigate('/'), 1000);
     } catch (err) {
-      setError(err.response?.data?.message || 'Registration failed. Please try again.');
+      const msg = err.response?.data?.message || '';
+      if (msg === 'ALREADY_REGISTERED') {
+        setAlreadyRegistered('password');
+      } else if (msg === 'ALREADY_REGISTERED_GOOGLE') {
+        setAlreadyRegistered('google');
+      } else {
+        setError(msg || 'Registration failed. Please try again.');
+      }
     } finally {
       setLoading(false);
     }
@@ -99,7 +110,60 @@ export default function Register() {
           <p>Join BookEase today — to book hassle free appointments</p>
         </div>
 
-        {success ? (
+        {alreadyRegistered ? (
+          <div style={{
+            background: 'rgba(239,68,68,0.08)',
+            border: '1px solid rgba(239,68,68,0.35)',
+            borderRadius: 10,
+            padding: '20px 22px',
+            textAlign: 'center',
+          }}>
+            <div style={{ fontSize: 32, marginBottom: 10 }}>
+              {alreadyRegistered === 'google' ? '📧' : '🔒'}
+            </div>
+            <p style={{ margin: '0 0 6px', fontWeight: 600, color: '#f87171', fontSize: 15 }}>
+              This email is already registered
+            </p>
+            <p style={{ margin: '0 0 18px', color: '#9ca3af', fontSize: 13, lineHeight: 1.6 }}>
+              {alreadyRegistered === 'google'
+                ? 'Your account was created with Google. Please use "Continue with Google" to sign in.'
+                : 'An account with this email already exists. Please sign in with your password.'}
+            </p>
+            <button
+              className="btn btn-primary btn-full"
+              onClick={() => navigate('/')}
+              style={{ marginBottom: 10 }}
+            >
+              {alreadyRegistered === 'google' ? 'Go to Login →' : 'Sign In Instead →'}
+            </button>
+            <button
+              style={{
+                background: 'none',
+                border: 'none',
+                color: '#a5b4fc',
+                fontSize: 13,
+                cursor: 'pointer',
+                textDecoration: 'none',
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: 5,
+                padding: '4px 8px',
+                borderRadius: 6,
+                transition: 'background 0.15s',
+              }}
+              onMouseEnter={e => e.currentTarget.style.background = 'rgba(165,180,252,0.1)'}
+              onMouseLeave={e => e.currentTarget.style.background = 'none'}
+              onClick={() => {
+                setAlreadyRegistered(null);
+                setForm({ name: '', email: '', password: '', role: 'CUSTOMER' });
+                setPasswordTouched(false);
+                setError('');
+              }}
+            >
+              ← Use a different email
+            </button>
+          </div>
+        ) : success ? (
           <div className="alert alert-success" style={{ textAlign: 'center' }}>
             🎉 Account created! Redirecting to login...
           </div>

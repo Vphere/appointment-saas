@@ -15,5 +15,3 @@ export function getUserRole() {
 export function isAuthenticated() {
   return !!getToken();
 }
-
-// logout is now handled via logoutUser() from useAuth() — don't call this directly

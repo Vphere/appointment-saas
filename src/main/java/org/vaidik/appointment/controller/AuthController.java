@@ -122,8 +122,6 @@ public class AuthController {
         }
     }
 
-    // ── helpers ─────────────────────────────────────────────────────────────────
-
     private String extractRefreshTokenFromCookie(HttpServletRequest request) {
         if (request.getCookies() == null) return null;
         return Arrays.stream(request.getCookies())

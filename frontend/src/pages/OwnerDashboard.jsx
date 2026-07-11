@@ -21,7 +21,6 @@ const formatCreatedAt = (iso) => {
     + d.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: true });
 };
 
-// ── Pending Timeline ─────────────────────────────────────────────
 function PendingTimeline() {
   const steps = [
     { label: 'Submitted',    done: true,  active: false },
@@ -49,7 +48,6 @@ function PendingTimeline() {
   return <div className="od-timeline">{items}</div>;
 }
 
-// ── Info chip ─────────────────────────────────────────────────────
 function InfoChip({ icon, label, value }) {
   if (!value) return null;
   return (
@@ -61,7 +59,6 @@ function InfoChip({ icon, label, value }) {
   );
 }
 
-// ── Business Card ─────────────────────────────────────────────────
 function BusinessCard({ b, onDelete, onResubmitSuccess }) {
   const navigate  = useNavigate();
   const [editing, setEditing] = useState(false);
@@ -372,7 +369,7 @@ function DeleteBusinessModal({ business, onClose, onSuccess }) {
   );
 }
 
-// ── Main page ─────────────────────────────────────────────────────
+// ── Main page 
 export default function OwnerDashboard() {
   const [businesses, setBusinesses] = useState([]);
   const [loading, setLoading]       = useState(true);

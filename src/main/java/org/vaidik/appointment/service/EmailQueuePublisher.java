@@ -9,6 +9,8 @@ import org.vaidik.appointment.config.RabbitMQConfig;
 
 import java.util.Map;
 
+// This class is responsible for sending messages to RabbitMQ.
+
 @Slf4j
 @Component
 @RequiredArgsConstructor
@@ -22,10 +24,6 @@ public class EmailQueuePublisher {
         publish(RabbitMQConfig.EMAIL_ROUTING_KEY, outboxId);
     }
 
-    /**
-     * Schedule a retry using one of the TTL-backed retry queues, based on
-     * how many attempts have already been made (0-indexed).
-     */
     public void publishRetry(Long outboxId, int attemptsMade) {
         String routingKey = switch (attemptsMade) {
             case 0 -> RabbitMQConfig.RETRY_1M_QUEUE;

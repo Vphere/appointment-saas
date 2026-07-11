@@ -1,7 +1,7 @@
 import api from './axiosInstance';
 
-export const getDocuments    = (businessId)                    => api.get(`/api/documents/business/${businessId}`);
-export const deleteDocument  = (documentId)                    => api.delete(`/api/documents/${documentId}`);
+export const getDocuments = (businessId) => api.get(`/api/documents/business/${businessId}`);
+export const deleteDocument  = (documentId) => api.delete(`/api/documents/${documentId}`);
 
 export const uploadDocument  = (businessId, documentType, file) => {
   const formData = new FormData();
