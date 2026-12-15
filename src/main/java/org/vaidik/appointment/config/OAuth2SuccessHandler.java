@@ -9,9 +9,11 @@ import org.springframework.security.oauth2.core.user.OAuth2User;
 import org.springframework.security.web.authentication.SimpleUrlAuthenticationSuccessHandler;
 import org.springframework.stereotype.Component;
 import org.vaidik.appointment.entity.AuthProvider;
+import org.vaidik.appointment.entity.RefreshToken;
 import org.vaidik.appointment.entity.User;
 import org.vaidik.appointment.repository.UserRepository;
 import org.vaidik.appointment.security.JwtUtil;
+import org.vaidik.appointment.service.RefreshTokenService;
 
 import java.io.IOException;
 import java.net.URLEncoder;
@@ -25,6 +27,7 @@ public class OAuth2SuccessHandler extends SimpleUrlAuthenticationSuccessHandler 
 
     private final UserRepository userRepository;
     private final JwtUtil jwtUtil;
+    private final RefreshTokenService refreshTokenService;
 
     @Value("${app.frontend.url}")
     private List<String> frontendUrls;
@@ -80,6 +83,8 @@ public class OAuth2SuccessHandler extends SimpleUrlAuthenticationSuccessHandler 
                     user.getName(),
                     "GOOGLE"
             );
+            RefreshToken refreshToken = refreshTokenService.createRefreshToken(user);
+            refreshTokenService.setRefreshTokenCookie(response, refreshToken.getToken());
             response.sendRedirect(frontendUrl + "/oauth2/callback?token=" + token);
             return;
         }
@@ -98,8 +103,8 @@ public class OAuth2SuccessHandler extends SimpleUrlAuthenticationSuccessHandler 
         // Redirect to role selection page with email as param
         response.sendRedirect(
                 frontendUrl + "/complete-profile?email="
-                        + URLEncoder.encode(email, StandardCharsets.UTF_8)
-                        + "&name=" + URLEncoder.encode(name, StandardCharsets.UTF_8)
+                        + URLEncoder.encode(email != null ? email : "", StandardCharsets.UTF_8)
+                        + "&name=" + URLEncoder.encode(name != null ? name : "", StandardCharsets.UTF_8)
         );
     }
 }

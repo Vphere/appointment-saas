@@ -63,10 +63,7 @@ public class AuthController {
     @PostMapping("/logout")
     public ResponseEntity<?> logout(HttpServletRequest request, HttpServletResponse response) {
         String refreshToken = extractRefreshTokenFromCookie(request);
-        if (refreshToken != null) {
-            authService.logout(refreshToken, response);
-        }
-        clearRefreshTokenCookie(response);
+        authService.logout(refreshToken, response);
         return ResponseEntity.ok(Map.of("message", "Logged out successfully"));
     }
 
@@ -131,11 +128,4 @@ public class AuthController {
                 .orElse(null);
     }
 
-    private void clearRefreshTokenCookie(HttpServletResponse response) {
-        Cookie cookie = new Cookie("refreshToken", "");
-        cookie.setMaxAge(0);
-        cookie.setPath("/");
-        cookie.setHttpOnly(true);
-        response.addCookie(cookie);
-    }
 }

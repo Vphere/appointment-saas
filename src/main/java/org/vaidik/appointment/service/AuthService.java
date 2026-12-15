@@ -152,17 +152,11 @@ public class AuthService {
 
     // ── Cookie helpers ──────────────────────────────────────────────
     public void setRefreshTokenCookie(HttpServletResponse response, String token) {
-        String cookieValue = String.format(
-                "refreshToken=%s; Path=/; HttpOnly; SameSite=None; Secure; Max-Age=%d",
-                token,
-                7 * 24 * 60 * 60  // 7 days
-        );
-        response.addHeader("Set-Cookie", cookieValue);
+        refreshTokenService.setRefreshTokenCookie(response, token);
     }
 
     private void clearRefreshTokenCookie(HttpServletResponse response) {
-        String cookieValue = "refreshToken=; Path=/; HttpOnly; SameSite=None; Secure; Max-Age=0";
-        response.addHeader("Set-Cookie", cookieValue);
+        refreshTokenService.clearRefreshTokenCookie(response);
     }
 
     // ── OTP / Password Reset ────────────────────────────────────────

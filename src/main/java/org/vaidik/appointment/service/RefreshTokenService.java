@@ -1,7 +1,10 @@
 package org.vaidik.appointment.service;
 
+import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.ResponseCookie;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.vaidik.appointment.entity.RefreshToken;
@@ -18,7 +21,44 @@ public class RefreshTokenService {
     @Value("${jwt.refresh-expiration}") // e.g. 604800000 = 7 days in ms
     private long refreshExpiration;
 
+    @Value("${app.cookie.secure:true}")
+    private boolean cookieSecure;
+
+    @Value("${app.cookie.same-site:None}")
+    private String cookieSameSite;
+
     private final RefreshTokenRepository refreshTokenRepository;
+
+    public void setRefreshTokenCookie(HttpServletResponse response, String token) {
+        long maxAgeSeconds = Math.max(1L, refreshExpiration / 1000L);
+        ResponseCookie cookie = ResponseCookie.from("refreshToken", token)
+                .httpOnly(true)
+                .secure(cookieSecure)
+                .sameSite(resolveSameSite())
+                .path("/")
+                .maxAge(maxAgeSeconds)
+                .build();
+        response.addHeader(HttpHeaders.SET_COOKIE, cookie.toString());
+    }
+
+    public void clearRefreshTokenCookie(HttpServletResponse response) {
+        ResponseCookie cookie = ResponseCookie.from("refreshToken", "")
+                .httpOnly(true)
+                .secure(cookieSecure)
+                .sameSite(resolveSameSite())
+                .path("/")
+                .maxAge(0)
+                .build();
+        response.addHeader(HttpHeaders.SET_COOKIE, cookie.toString());
+    }
+
+    private String resolveSameSite() {
+        // Browsers reject SameSite=None cookies if Secure is false (e.g. local HTTP).
+        if (!cookieSecure && "None".equalsIgnoreCase(cookieSameSite)) {
+            return "Lax";
+        }
+        return (cookieSameSite == null || cookieSameSite.isBlank()) ? "Lax" : cookieSameSite;
+    }
 
     @Transactional
     public RefreshToken createRefreshToken(User user) {
