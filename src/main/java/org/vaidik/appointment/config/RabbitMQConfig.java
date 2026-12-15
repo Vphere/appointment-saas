@@ -1,11 +1,16 @@
 package org.vaidik.appointment.config;
 
 import org.springframework.amqp.core.*;
+import org.springframework.amqp.rabbit.config.ContainerCustomizer;
+import org.springframework.amqp.rabbit.connection.ConnectionFactory;
+import org.springframework.amqp.rabbit.core.RabbitAdmin;
+import org.springframework.amqp.rabbit.listener.SimpleMessageListenerContainer;
 import org.springframework.amqp.support.converter.Jackson2JsonMessageConverter;
 import org.springframework.amqp.support.converter.MessageConverter;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.util.backoff.ExponentialBackOff;
 
 // This class configures Exchange + Queues + Retry Queues + DLQ for RabbitMQ working
 
@@ -98,5 +103,32 @@ public class RabbitMQConfig {
     @Bean
     public MessageConverter jsonMessageConverter() {
         return new Jackson2JsonMessageConverter();
+    }
+
+    /**
+     * Ensures queue/exchange declaration failures never prevent application startup
+     * when RabbitMQ is temporarily unreachable or misconfigured.
+     */
+    @Bean
+    public AmqpAdmin amqpAdmin(ConnectionFactory connectionFactory) {
+        RabbitAdmin admin = new RabbitAdmin(connectionFactory);
+        admin.setIgnoreDeclarationExceptions(true);
+        return admin;
+    }
+
+    /**
+     * Prevents listener startup failures (including CloudAMQP ACCESS_REFUSED / missing vhost)
+     * from crashing the application and backs off reconnection attempts when RabbitMQ is down.
+     */
+    @Bean
+    public ContainerCustomizer<SimpleMessageListenerContainer> rabbitListenerContainerCustomizer() {
+        return container -> {
+            container.setMissingQueuesFatal(false);
+            container.setMismatchedQueuesFatal(false);
+            container.setPossibleAuthenticationFailureFatal(false);
+            ExponentialBackOff recoveryBackOff = new ExponentialBackOff(10_000L, 2.0);
+            recoveryBackOff.setMaxInterval(300_000L);
+            container.setRecoveryBackOff(recoveryBackOff);
+        };
     }
 }

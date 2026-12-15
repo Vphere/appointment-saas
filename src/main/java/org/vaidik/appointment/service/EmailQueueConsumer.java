@@ -28,7 +28,7 @@ public class EmailQueueConsumer {
         if (outboxId == null) return;
 
         outboxRepository.findById(outboxId).ifPresentOrElse(job -> {
-            if (job.getStatus() == EmailStatus.SENT) {
+            if (job.getStatus() == EmailStatus.SENT || job.getStatus() == EmailStatus.DEAD) {
                 return;
             }
 
@@ -40,7 +40,7 @@ public class EmailQueueConsumer {
                 emailQueuePublisher.publishDead(outboxId);
             }
             else {
-                emailQueuePublisher.publishRetry(outboxId, refreshed.getRetryCount() - 1);
+                emailQueuePublisher.publishRetry(outboxId, Math.max(0, refreshed.getRetryCount() - 1));
             }
         }, () -> log.warn("Email outbox job #{} referenced by queue message no longer exists", outboxId));
     }

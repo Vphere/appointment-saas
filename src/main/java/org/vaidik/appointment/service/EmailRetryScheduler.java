@@ -23,7 +23,7 @@ public class EmailRetryScheduler {
     public void retryDueEmails() {
         List<EmailOutbox> due = outboxRepository
                 .findTop20ByStatusInAndNextAttemptAtLessThanEqualOrderByNextAttemptAtAsc(
-                        List.of(EmailStatus.FAILED), LocalDateTime.now());
+                        List.of(EmailStatus.FAILED, EmailStatus.PENDING), LocalDateTime.now());
 
         if (due.isEmpty()) return;
 

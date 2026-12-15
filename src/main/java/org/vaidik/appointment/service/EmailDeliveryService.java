@@ -30,7 +30,9 @@ public class EmailDeliveryService {
                 .status(EmailStatus.PENDING)
                 .retryCount(0)
                 .maxRetries(BACKOFF_MINUTES.length)
-                .nextAttemptAt(LocalDateTime.now())
+                // 1-minute grace window avoids racing the initial immediate/queued attempt
+                // while still allowing EmailRetryScheduler to recover orphaned PENDING jobs.
+                .nextAttemptAt(LocalDateTime.now().plusMinutes(1))
                 .build();
         return outboxRepository.save(job);
     }
@@ -40,8 +42,8 @@ public class EmailDeliveryService {
         EmailOutbox locked = outboxRepository.findByIdForUpdate(job.getId())
                 .orElse(job); // fallback to the passed-in instance if somehow already deleted
 
-        if (locked.getStatus() == EmailStatus.SENT) {
-            return true; // already delivered by a concurrent caller while we waited for the lock
+        if (locked.getStatus() == EmailStatus.SENT || locked.getStatus() == EmailStatus.DEAD) {
+            return true; // already delivered or permanently failed; do not re-send or re-queue
         }
         try {
             emailTransport.send(locked.getRecipient(), locked.getSubject(), locked.getHtmlBody());
